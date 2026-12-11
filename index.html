@@ -42,16 +42,18 @@ main{flex:1;padding:12px 12px 150px}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
 .sech .chev{color:var(--sub);font-size:12px;width:14px}
 .sec.flat .row:first-child{border-top:0}
-.row{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 12px;border-top:1px solid var(--line);min-height:68px}
-.row .emo{font-size:28px;width:48px;height:48px;line-height:48px;border-radius:12px;background:var(--soft);text-align:center;flex:none}
+.row{display:flex;align-items:center;gap:10px;padding:3px 2px 3px 8px;border-top:1px solid var(--line);min-height:46px}
+.row .emo{font-size:23px;width:36px;height:36px;line-height:36px;border-radius:9px;background:var(--soft);text-align:center;flex:none}
 .row .body{flex:1;min-width:0}
-.row .nm{font-size:18px;word-break:break-word}
-.row .memo{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--sub);text-align:left;word-break:break-word;max-width:100%}
+.row .nm{font-size:17px;word-break:break-word}
+.row .body{line-height:1.25}
+.row .memo{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--sub);text-align:left;word-break:break-word;max-width:100%}
 .row .memo.has{border-style:solid;background:var(--soft);color:var(--ink);font-size:14px}
 .row .meta{font-size:13px;color:var(--sub);word-break:break-word}
 .row .qty{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:13px;vertical-align:2px}
 .row .pri{color:var(--hi);font-weight:700;margin-right:4px}
-.row .ed{flex:none;width:44px;height:44px;border-radius:10px;color:var(--sub);font-size:18px}
+.row .ed{flex:none;width:38px;height:40px;border-radius:10px;color:var(--sub);font-size:17px}
+.row .ed.arm{width:auto;padding:0 10px;background:var(--warn);color:#fff;font-size:13px;font-weight:700}
 .row.done .nm{text-decoration:line-through;color:var(--sub)}
 .row.done .emo{opacity:.45}
 .mini{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);margin-left:auto}
@@ -366,12 +368,13 @@ function rowHtml(i){
   if (i.done && i.note) meta.push(esc(i.note));
   if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">リンクを開く</a>`);
   if (i.done && i.done_by) meta.push(esc(i.done_by) + 'が購入');
-  const memo = i.done ? '' : `<br><button class="memo${i.note?' has':''}" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)}のメモ">${i.note ? esc(i.note) : '＋ メモ'}</button>`;
+  const memo = (i.done || !i.note) ? '' : `<br><button class="memo has" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)}のメモ">${esc(i.note)}</button>`;
+  const darm = armed === 'del:' + i.id;
   return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}" role="button" aria-pressed="${i.done?'true':'false'}">
     <span class="emo">${emoOf(i)}</span>
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="優先 高">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
-    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}を編集">✎</button></div>`;
+    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}を編集">✎</button><button class="ed${darm?' arm':''}" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">${darm?'削除する':'🗑'}</button></div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
@@ -465,9 +468,9 @@ function editSheet(id){
   openSheet(`<div class="sh"><b>編集</b><button data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb" data-id="${i.id}">
       <div class="f"><label for="e_name">品名</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" autocomplete="off"></div>
+      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" autocomplete="off"></div>
       <div class="f"><label for="e_cat">カテゴリ</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select></div>
       <div class="f"><label for="e_qty">数量</label><input type="text" id="e_qty" maxlength="20" value="${esc(i.qty)}" placeholder="例：2、1パック" autocomplete="off"></div>
-      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(i.note)}" placeholder="商品名や銘柄など" autocomplete="off"></div>
       <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
       <div class="f"><label>優先度</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'高'],[2,'中'],[3,'低']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="line"><button class="btn danger" data-act="e_del">削除</button><button class="btn" data-act="e_save" style="flex:1">保存</button></div>
@@ -492,6 +495,7 @@ document.addEventListener('click', async ev => {
     act('set_done', {p_id:i.id, p_done:to, p_actor:me}); return;
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
+  if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, '削除しました'); return; }
   if (a === 'memo') { ev.stopPropagation(); memoSheet(el.dataset.id); return; }
   if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'メモを保存しました'); el.disabled = false; if (r) closeSheet(); return; }
   if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, '片付けました'); return; }
