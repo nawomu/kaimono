@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かいものメモ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f7d5b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>かいものメモ</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --ink:#1f2a24; --sub:#6b756f; --line:#e3e0d6;
+  --accent:#2f7d5b; --accent-ink:#ffffff; --soft:#e4f1ea; --warn:#c2452f; --hi:#e07b1a;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141816; --card:#1e2421; --ink:#eef2ef; --sub:#9aa69f; --line:#2c3531;
+    --accent:#4fb487; --accent-ink:#0d1a14; --soft:#22352c; --warn:#ef7a66; --hi:#f0a04b; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Segoe UI",sans-serif;font-size:16px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:8px}
+h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.dot.off{background:var(--warn)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;margin-top:8px}
+.seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+main{flex:1;padding:12px 12px 150px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
+.sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
+.sech .chev{color:var(--sub);font-size:12px;width:14px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 12px;border-top:1px solid var(--line);min-height:56px}
+.row .emo{font-size:28px;width:38px;text-align:center;flex:none}
+.row .body{flex:1;min-width:0}
+.row .nm{font-size:17px;word-break:break-word}
+.row .meta{font-size:13px;color:var(--sub);word-break:break-word}
+.row .qty{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:13px;vertical-align:2px}
+.row .pri{color:var(--hi);font-weight:700;margin-right:4px}
+.row .ed{flex:none;width:44px;height:44px;border-radius:10px;color:var(--sub);font-size:18px}
+.row.done .nm{text-decoration:line-through;color:var(--sub)}
+.row.done .emo{opacity:.45}
+.mini{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);margin-left:auto}
+.mini.arm{background:var(--warn);color:#fff;border-color:var(--warn)}
+.empty{text-align:center;color:var(--sub);padding:56px 20px}
+.empty .big{font-size:52px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+nav .in{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-around}
+nav button.tab{flex:1;padding:6px 0;font-size:12px;color:var(--sub)}
+nav button.tab .ic{display:block;font-size:22px}
+nav button.tab.on{color:var(--accent);font-weight:700}
+nav button.add{flex:none;width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:32px;line-height:1;margin:-22px 10px 0;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+body.talk nav button.add{width:46px;height:46px;font-size:26px;margin:0 10px}
+#composer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 62px);z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;display:none}
+#composer .in{max-width:616px;margin:0 auto;display:flex;gap:8px}
+input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.btn{padding:11px 16px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.danger{background:var(--card);color:var(--warn);border:1px solid var(--warn);font-weight:500}
+.btn.danger.arm{background:var(--warn);color:#fff}
+.btn:disabled{opacity:.5}
+#back{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+#back.on{display:flex}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:90vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sh{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sh b{flex:1;font-size:17px}
+.sh button{width:40px;height:40px;font-size:20px;color:var(--sub)}
+.sb{padding:12px 14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.line{display:flex;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
+.chips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center;min-height:76px}
+.tile .e{display:block;font-size:30px;line-height:1.2}
+.tile .t{display:block;font-size:12px;word-break:break-word}
+.tile.on{border-color:var(--accent);background:var(--soft)}
+.tile.on::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--accent);font-weight:700}
+.day{text-align:center;color:var(--sub);font-size:12px;margin:14px 0 8px}
+.ev{margin-bottom:10px}
+.ev.buy{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ev.buy .who{background:var(--soft);padding:6px 12px;font-size:14px;font-weight:600}
+.ev.buy .its{padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.ev.buy .its span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px}
+.ev.msg{display:flex;flex-direction:column;align-items:flex-start}
+.ev.msg.me{align-items:flex-end}
+.ev.msg .who{font-size:12px;color:var(--sub);margin:0 6px 2px}
+.ev.msg .bub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:85%;white-space:pre-wrap;word-break:break-word}
+.ev.msg.me .bub{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ev .tm{font-size:11px;color:var(--sub);margin:2px 6px 0;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.card p{font-size:13px;color:var(--sub);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:20;background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:.95}
+#onb{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 36px) 18px 40px}
+#onb .logo{font-size:56px;text-align:center}
+#onb h1{text-align:center;font-size:24px;margin:6px 0 4px;white-space:normal}
+#onb .lead{text-align:center;color:var(--sub);margin:0 0 22px;font-size:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="onb" class="hide"></div>
+<div id="app" class="hide">
+  <header>
+    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" title="接続状態"></span></div>
+    <div class="seg" id="viewseg">
+      <button data-act="view" data-v="cat">カテゴリ</button>
+      <button data-act="view" data-v="pri">優先度</button>
+    </div>
+  </header>
+  <main id="main"></main>
+  <div id="composer"><div class="in">
+    <input type="text" id="msg" placeholder="家族へメッセージ" maxlength="500" enterkeyhint="send">
+    <button class="btn" data-act="send">送信</button>
+  </div></div>
+  <nav><div class="in">
+    <button class="tab" data-act="tab" data-t="list"><span class="ic">📝</span>リスト</button>
+    <button class="add" data-act="add" aria-label="買うものを追加">＋</button>
+    <button class="tab" data-act="tab" data-t="talk"><span class="ic">💬</span>トーク</button>
+    <button class="tab" data-act="tab" data-t="set"><span class="ic">⚙️</span>設定</button>
+  </div></nav>
+</div>
+<div id="back"><div id="sheet"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
+const APP_NAME = 'かいものメモ';
+
+const CATS = [
+  {k:'veg',   n:'果物・野菜',   e:'🥬'},
+  {k:'meat',  n:'肉・魚',       e:'🥩'},
+  {k:'deli',  n:'惣菜・冷凍',   e:'🍱'},
+  {k:'dairy', n:'乳製品・卵',   e:'🥛'},
+  {k:'staple',n:'パン・米・麺', e:'🍞'},
+  {k:'season',n:'調味料',       e:'🧂'},
+  {k:'can',   n:'瓶・缶・乾物', e:'🥫'},
+  {k:'drink', n:'飲み物・お酒', e:'🍶'},
+  {k:'daily', n:'日用品・薬',   e:'🧻'},
+  {k:'other', n:'その他',       e:'🛍️'}
+];
+const CATALOG = {
+  veg:[['🍎','りんご'],['🍌','バナナ'],['🍊','みかん'],['🍋','レモン'],['🍓','いちご'],['🥝','キウイ'],['🍇','ぶどう'],['🥑','アボカド'],
+       ['🥬','キャベツ'],['🥬','レタス'],['🥬','白菜'],['🥬','ほうれん草'],['🥬','小松菜'],['🌿','ニラ'],['🌱','ねぎ'],['🧅','玉ねぎ'],
+       ['🥕','にんじん'],['🥔','じゃがいも'],['🍠','さつまいも'],['🥒','きゅうり'],['🍅','トマト'],['🍅','ミニトマト'],['🍆','なす'],['🫑','ピーマン'],
+       ['🥦','ブロッコリー'],['🎃','かぼちゃ'],['🌽','とうもろこし'],['🌱','もやし'],['🍄','しめじ'],['🍄','えのき'],['🍄','しいたけ'],['🍄','まいたけ'],
+       ['🥢','大根'],['🥢','ごぼう'],['🥢','れんこん'],['🫚','しょうが'],['🧄','にんにく'],['🌿','大葉'],['🫘','枝豆'],['🫛','いんげん']],
+  meat:[['🥓','豚バラ'],['🥩','豚こま'],['🥩','豚ロース'],['🥩','豚ひき肉'],['🍗','鶏もも'],['🍗','鶏むね'],['🍗','ささみ'],['🍗','手羽先'],
+        ['🥩','鶏ひき肉'],['🥩','合いびき肉'],['🥩','牛こま'],['🥩','牛ステーキ'],['🌭','ウインナー'],['🥓','ベーコン'],['🍖','ハム'],
+        ['🐟','鮭'],['🐟','さば'],['🐟','あじ'],['🐟','さんま'],['🐟','ぶり'],['🐟','たら'],['🍣','刺身'],['🦐','えび'],['🦑','いか'],['🐙','たこ'],['🐚','あさり'],['🐟','しらす']],
+  deli:[['🍱','お弁当'],['🍙','おにぎり'],['🥗','サラダ'],['🍤','天ぷら'],['🍗','からあげ'],['🥟','餃子'],['🥟','シュウマイ'],['🍢','おでん'],
+        ['🧊','冷凍うどん'],['🧊','冷凍チャーハン'],['🧊','冷凍野菜'],['🧊','冷凍餃子'],['🍦','アイス'],['🍕','ピザ'],['🧆','コロッケ'],['🥡','豆腐'],['🥡','油揚げ'],['🥡','納豆'],['🥡','こんにゃく']],
+  dairy:[['🥛','牛乳'],['🥛','豆乳'],['🥚','卵'],['🧈','バター'],['🧀','チーズ'],['🧀','スライスチーズ'],['🧀','ピザ用チーズ'],['🥣','ヨーグルト'],['🥛','生クリーム'],['🧈','マーガリン']],
+  staple:[['🍞','食パン'],['🥐','パン'],['🍚','お米'],['🍜','ラーメン'],['🍝','パスタ'],['🍜','うどん'],['🍜','そば'],['🍜','焼きそば'],['🥣','シリアル'],['🍘','もち'],['🌾','小麦粉'],['🌾','パン粉'],['🌾','片栗粉']],
+  season:[['🧂','塩'],['🍬','砂糖'],['🫙','しょうゆ'],['🫙','みそ'],['🫙','みりん'],['🫙','料理酒'],['🫙','酢'],['🫒','オリーブオイル'],['🫗','サラダ油'],['🫗','ごま油'],
+          ['🍅','ケチャップ'],['🥚','マヨネーズ'],['🫙','ソース'],['🫙','めんつゆ'],['🫙','ポン酢'],['🫙','だしの素'],['🫙','コンソメ'],['🫙','鶏がらスープの素'],['🌶️','こしょう'],['🍛','カレールー'],['🥗','ドレッシング'],['🍯','はちみつ'],['🍓','ジャム']],
+  can:[['🥫','ツナ缶'],['🥫','トマト缶'],['🥫','さば缶'],['🥫','コーン缶'],['🍛','レトルトカレー'],['🥫','パスタソース'],['🌿','のり'],['🌿','わかめ'],['🐟','かつお節'],['🫘','ごま'],['🥜','ナッツ'],['🍜','カップ麺'],['🍲','インスタントみそ汁'],['🍪','お菓子'],['🍫','チョコレート']],
+  drink:[['💧','水'],['🍵','お茶'],['🍵','麦茶'],['☕','コーヒー'],['🫖','紅茶'],['🧃','ジュース'],['🧃','野菜ジュース'],['🥤','炭酸水'],['🥤','スポーツドリンク'],['🍺','ビール'],['🍷','ワイン'],['🍶','日本酒'],['🥃','ウイスキー'],['🍋','チューハイ']],
+  daily:[['🧻','トイレットペーパー'],['🧻','ティッシュ'],['🧻','キッチンペーパー'],['🧴','食器用洗剤'],['🧴','洗濯洗剤'],['🧴','柔軟剤'],['🧴','シャンプー'],['🧴','リンス'],['🧼','ボディソープ'],['🧼','ハンドソープ'],
+         ['🪥','歯ブラシ'],['🪥','歯みがき粉'],['🗑️','ゴミ袋'],['🧽','スポンジ'],['📦','ラップ'],['📦','アルミホイル'],['📦','保存袋'],['😷','マスク'],['💊','薬'],['🩹','ばんそうこう'],['🔋','電池'],['💡','電球']],
+  other:[]
+};
+const EMO = {}, CAT_OF = {};
+for (const k in CATALOG) for (const [e,n] of CATALOG[k]) { EMO[n]=e; CAT_OF[n]=k; }
+const CAT_MAP = Object.fromEntries(CATS.map(c=>[c.k,c]));
+const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+let sb = null, chan = null, token = null, me = '';
+let state = {household:{name:''}, items:[], events:[]};
+let lastJson = '', tab = 'list', view = store.get('kl_view')==='pri' ? 'pri' : 'cat';
+let collapsed = new Set(), addCat = 'veg', timer = null, armed = null, armTimer = null;
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
+function errMsg(e){
+  const m = String((e && e.message) || e || '');
+  if (m.includes('invalid_token')) return 'このリストは見つかりません';
+  if (m.includes('item_not_found')) return 'すでに消されています';
+  if (m.includes('check constraint')) return '文字数が多すぎるか、空です';
+  if (m.includes('Failed to fetch') || m.includes('NetworkError') || m.includes('Load failed')) return '通信できません。電波を確認してください';
+  return 'うまくいきませんでした';
+}
+async function rpc(fn, args){
+  const {data, error} = await sb.rpc(fn, args);
+  if (error) throw error;
+  return data;
+}
+
+/* ---------- 起動 ---------- */
+function readToken(){
+  const m = (new URLSearchParams(location.search).get('t') || '').match(UUID_RE);
+  if (m) return m[0].toLowerCase();
+  const s = (store.get('kl_token') || '').match(UUID_RE);
+  return s ? s[0].toLowerCase() : null;
+}
+function putTokenInUrl(){
+  const u = new URL(location.href);
+  if (token) u.searchParams.set('t', token); else u.searchParams.delete('t');
+  try{ history.replaceState(null, '', u.toString()); }catch(e){}
+}
+function inviteUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', token); return u.toString(); }
+
+function boot(){
+  if (!window.supabase) { document.body.innerHTML = '<p style="padding:24px">読み込みに失敗しました。通信環境を確認して、もう一度開いてください。</p>'; return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
+  token = readToken();
+  me = (store.get('kl_name') || '').slice(0,20);
+  if (token && me) start(); else onboard();
+}
+
+function onboard(msg){
+  $('app').classList.add('hide');
+  const o = $('onb'); o.classList.remove('hide');
+  const nameField = `<div class="f"><label for="o_me">あなたの呼び名（例：パパ、ママ）</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
+  if (token) {
+    o.innerHTML = `<div class="logo">🧺</div><h1>${APP_NAME}</h1><p class="lead">家族のリストに参加します</p>
+      <div class="card">${nameField}<button class="btn" data-act="o_join" style="width:100%">はじめる</button></div>
+      <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">別のリストを使う</button></p>`;
+  } else {
+    o.innerHTML = `<div class="logo">🧺</div><h1>${APP_NAME}</h1><p class="lead">家族で同じ買い物リストを使えます</p>
+      ${msg ? `<div class="card" style="border-color:var(--warn)">${esc(msg)}</div>` : ''}
+      <div class="card"><h2>新しいリストを作る</h2>
+        <div class="f"><label for="o_house">リストの名前（例：あべ家）</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
+        ${nameField}
+        <button class="btn" data-act="o_create" style="width:100%">作る</button></div>
+      <div class="card"><h2>招待リンクで参加する</h2>
+        <div class="f"><label for="o_link">家族から届いたリンクを貼り付け</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
+        <button class="btn ghost" data-act="o_paste" style="width:100%">次へ</button></div>`;
+  }
+}
+async function onbAct(a, btn){
+  const nm = ($('o_me') ? $('o_me').value : '').trim().slice(0,20);
+  if (a==='o_reset'){ token=null; store.del('kl_token'); putTokenInUrl(); onboard(); return; }
+  if (a==='o_paste'){
+    const m = ($('o_link').value||'').match(UUID_RE);
+    if (!m) { toast('リンクが正しくないようです'); return; }
+    token = m[0].toLowerCase(); onboard(); return;
+  }
+  if (!nm) { toast('呼び名を入れてください'); return; }
+  btn.disabled = true;
+  try{
+    if (a==='o_create'){
+      const hn = ($('o_house').value||'').trim();
+      if (!hn) { toast('リストの名前を入れてください'); return; }
+      token = await rpc('create_household', {p_name: hn});
+    } else {
+      await rpc('get_state', {p_token: token});
+    }
+    me = nm; store.set('kl_name', me);
+    start();
+  }catch(e){
+    if (String(e.message||'').includes('invalid_token')) { token=null; store.del('kl_token'); putTokenInUrl(); onboard('このリンクのリストは見つかりませんでした。'); }
+    else toast(errMsg(e));
+  }finally{ btn.disabled = false; }
+}
+
+function start(){
+  store.set('kl_token', token); putTokenInUrl();
+  $('onb').classList.add('hide'); $('app').classList.remove('hide');
+  try{ const c = JSON.parse(store.get('kl_cache_'+token) || 'null'); if (c && c.items) { state = c; } }catch(e){}
+  lastJson = ''; render();
+  refresh();
+  subscribe();
+  clearInterval(timer);
+  timer = setInterval(()=>{ if (!document.hidden) refresh(); }, 30000);
+}
+function subscribe(){
+  try{
+    if (chan) sb.removeChannel(chan);
+    chan = sb.channel('kl-'+token, {config:{broadcast:{self:false}}});
+    chan.on('broadcast', {event:'changed'}, ()=>refresh()).subscribe();
+  }catch(e){ chan = null; }
+}
+function ping(){ try{ if (chan) chan.send({type:'broadcast', event:'changed', payload:{}}); }catch(e){} }
+
+/* ---------- 同期 ---------- */
+let inflight = null, again = false;
+function refresh(){
+  if (!token) return Promise.resolve();
+  if (inflight) { again = true; return inflight; }
+  inflight = (async()=>{
+    try{
+      const s = await rpc('get_state', {p_token: token});
+      state = s; store.set('kl_cache_'+token, JSON.stringify(s));
+      $('dot').classList.remove('off'); render();
+    }catch(e){
+      if (String(e.message||'').includes('invalid_token')) { leave('このリストは見つかりませんでした。'); return; }
+      $('dot').classList.add('off');
+    }finally{
+      inflight = null;
+      if (again) { again = false; refresh(); }
+    }
+  })();
+  return inflight;
+}
+async function act(fn, args, okMsg){
+  try{
+    const r = await rpc(fn, Object.assign({p_token: token}, args));
+    ping(); if (okMsg) toast(okMsg);
+    await refresh();
+    return r === null || r === undefined ? true : r;
+  }catch(e){ toast(errMsg(e)); refresh(); return null; }
+}
+function leave(msg){
+  clearInterval(timer);
+  try{ if (chan) sb.removeChannel(chan); }catch(e){} chan = null;
+  if (token) store.del('kl_cache_'+token);
+  token = null; store.del('kl_token'); putTokenInUrl();
+  state = {household:{name:''}, items:[], events:[]};
+  closeSheet(); onboard(msg);
+}
+
+/* ---------- 表示 ---------- */
+const catOf = i => CAT_MAP[i.category] ? i.category : 'other';
+const emoOf = i => EMO[i.name] || CAT_MAP[catOf(i)].e;
+const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
+const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
+
+function render(force){
+  const j = JSON.stringify(state) + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'');
+  if (!force && j === lastJson) return;
+  lastJson = j;
+  $('title').textContent = (state.household && state.household.name) || APP_NAME;
+  document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('viewseg').classList.toggle('hide', tab !== 'list');
+  $('composer').style.display = tab === 'talk' ? 'block' : 'none';
+  document.body.classList.toggle('talk', tab === 'talk');
+  const m = $('main');
+  if (tab === 'list') m.innerHTML = listHtml();
+  else if (tab === 'talk') { const n = state.events.length; m.innerHTML = talkHtml(); if (render._n !== n || render._tab !== tab) window.scrollTo(0, document.body.scrollHeight); render._n = n; }
+  else m.innerHTML = setHtml();
+  render._tab = tab;
+}
+function rowHtml(i){
+  const meta = [];
+  if (i.note) meta.push(esc(i.note));
+  if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">リンクを開く</a>`);
+  if (i.done && i.done_by) meta.push(esc(i.done_by) + 'が購入');
+  return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}" role="button" aria-pressed="${i.done?'true':'false'}">
+    <span class="emo">${emoOf(i)}</span>
+    <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="優先 高">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>
+    ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
+    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}を編集">✎</button></div>`;
+}
+function secHtml(key, title, arr, extra){
+  const c = collapsed.has(key);
+  return `<div class="sec"><div style="display:flex;align-items:center"><button class="sech" data-act="fold" data-k="${key}"><span class="chev">${c?'▶':'▼'}</span>${title}<span class="cnt">${arr.length}</span></button>${extra||''}</div>${c?'':arr.map(rowHtml).join('')}</div>`;
+}
+function listHtml(){
+  const todo = state.items.filter(i=>!i.done), done = state.items.filter(i=>i.done);
+  const ord = (a,b)=> (a.priority-b.priority) || (a.created_at < b.created_at ? -1 : 1);
+  let h = '';
+  if (!todo.length) h += `<div class="empty"><div class="big">🧺</div><p>買うものはありません。<br>下の「＋」から追加できます。</p></div>`;
+  if (view === 'cat') {
+    for (const c of CATS) { const a = todo.filter(i=>catOf(i)===c.k).sort(ord); if (a.length) h += secHtml('c:'+c.k, c.e+' '+esc(c.n), a); }
+  } else {
+    for (const [p,l] of [[1,'🔴 優先 高'],[2,'🟡 優先 中'],[3,'⚪ 優先 低']]) { const a = todo.filter(i=>i.priority===p).sort((a,b)=>a.created_at<b.created_at?-1:1); if (a.length) h += secHtml('p:'+p, l, a); }
+  }
+  if (done.length) {
+    done.sort((a,b)=> (a.done_at||'') < (b.done_at||'') ? 1 : -1);
+    const arm = armed === 'clear';
+    h += secHtml('done', '✅ 買ったもの', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'片付ける'}</button>`);
+  }
+  return h;
+}
+function talkHtml(){
+  const ev = state.events;
+  if (!ev.length) return `<div class="empty"><div class="big">💬</div><p>買ったものの記録と、家族へのメッセージがここに並びます。</p></div>`;
+  const groups = [];
+  for (const e of ev) {
+    const g = groups[groups.length-1];
+    if (e.kind==='bought' && g && g.kind==='bought' && g.actor===e.actor && (new Date(e.created_at) - new Date(g.last)) < 15*60*1000) { g.items.push(e.body); g.last = e.created_at; }
+    else groups.push({kind:e.kind, actor:e.actor, items:[e.body], first:e.created_at, last:e.created_at});
+  }
+  let h = '', day = '';
+  for (const g of groups) {
+    const d = fmtDay(g.first);
+    if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
+    if (g.kind === 'bought') h += `<div class="ev buy"><div class="who">${esc(g.actor||'だれか')}が購入しました</div><div class="its">${g.items.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="tm" style="padding:0 8px 6px">${fmtTime(g.last)}</div></div>`;
+    else { const mine = g.actor === me; h += `<div class="ev msg${mine?' me':''}">${mine?'':`<div class="who">${esc(g.actor||'だれか')}</div>`}<div class="bub">${esc(g.items[0])}</div><div class="tm">${fmtTime(g.first)}</div></div>`; }
+  }
+  return h;
+}
+function setHtml(){
+  const arm = armed === 'leave';
+  return `<div class="card"><h2>あなたの呼び名</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">保存</button></div>
+      <p>買ったときやメッセージに表示されます。</p></div>
+    <div class="card"><h2>家族を招待する</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
+      <div class="line"><button class="btn" data-act="s_copy" style="flex:1">リンクをコピー</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">送る</button>':''}</div>
+      <p>このリンクを開いた人は、だれでもリストを見て書き込めます。家族にだけ送ってください。</p></div>
+    <div class="card"><h2>iPhone でアプリのように使う</h2><p style="margin-top:0">Safari でこの画面を開き、共有ボタンから「ホーム画面に追加」を選びます。追加したアイコンから開いたら、もう一度呼び名を入れてください。</p></div>
+    <div class="card"><h2>この端末でリストを使うのをやめる</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'もう一度押すと抜けます':'リストから抜ける'}</button>
+      <p>リストのデータは消えません。招待リンクがあればまた入れます。</p></div>`;
+}
+
+/* ---------- シート ---------- */
+function openSheet(html){ $('sheet').innerHTML = html; $('back').classList.add('on'); }
+function closeSheet(){ $('back').classList.remove('on'); $('sheet').innerHTML = ''; }
+function addSheet(){
+  openSheet(`<div class="sh"><b>買うものを追加</b><button data-act="close" aria-label="閉じる">✕</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
+    <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
+  drawAdd();
+}
+function drawAdd(){
+  if (!$('a_chips')) return;
+  $('a_chips').innerHTML = CATS.map(c=>`<button class="${c.k===addCat?'on':''}" data-act="a_cat" data-k="${c.k}">${c.e} ${esc(c.n)}</button>`).join('');
+  const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
+  const base = CATALOG[addCat] || [];
+  const seen = new Set(base.map(x=>x[1]));
+  const extra = state.items.filter(i=>i.done && catOf(i)===addCat && !seen.has(i.name)).map(i=>[CAT_MAP[addCat].e, i.name]);
+  const all = base.concat(extra);
+  $('a_grid').innerHTML = all.length ? all.map(([e,n])=>`<button class="tile${onList.has(n)?' on':''}" data-act="a_pick" data-n="${esc(n)}"><span class="e">${e}</span><span class="t">${esc(n)}</span></button>`).join('')
+    : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">上の欄に品名を入れて「追加」を押してください。</p>`;
+}
+async function addItem(name, cat){
+  name = String(name||'').trim();
+  if (!name) { toast('品名を入れてください'); return; }
+  const r = await act('add_item', {p_name:name, p_category:cat||'', p_qty:'', p_actor:me}, `「${name}」を追加しました`);
+  if (r) drawAdd();
+}
+function editSheet(id){
+  const i = state.items.find(x=>x.id===id); if (!i) return;
+  openSheet(`<div class="sh"><b>編集</b><button data-act="close" aria-label="閉じる">✕</button></div>
+    <div class="sb" data-id="${i.id}">
+      <div class="f"><label for="e_name">品名</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" autocomplete="off"></div>
+      <div class="f"><label for="e_cat">カテゴリ</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select></div>
+      <div class="f"><label for="e_qty">数量</label><input type="text" id="e_qty" maxlength="20" value="${esc(i.qty)}" placeholder="例：2、1パック" autocomplete="off"></div>
+      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(i.note)}" placeholder="商品名や銘柄など" autocomplete="off"></div>
+      <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
+      <div class="f"><label>優先度</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'高'],[2,'中'],[3,'低']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
+      <div class="line"><button class="btn danger" data-act="e_del">削除</button><button class="btn" data-act="e_save" style="flex:1">保存</button></div>
+    </div>`);
+}
+
+/* ---------- 操作 ---------- */
+function arm(key){ armed = key; clearTimeout(armTimer); armTimer = setTimeout(()=>{ armed = null; render(); }, 3000); render(); }
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) { if (ev.target.id === 'back') closeSheet(); return; }
+  const a = el.dataset.act;
+  if (a === 'link') return;
+  if (a.startsWith('o_')) { onbAct(a, el); return; }
+  if (a === 'tab') { tab = el.dataset.t; armed = null; render(); if (tab !== 'talk') window.scrollTo(0,0); if (tab === 'talk') refresh(); return; }
+  if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
+  if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
+  if (a === 'add') { addSheet(); return; }
+  if (a === 'close') { closeSheet(); return; }
+  if (a === 'toggle') {
+    const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return;
+    const to = !i.done; i.done = to; i.done_by = to ? me : null; i.done_at = to ? new Date().toISOString() : null; render();
+    act('set_done', {p_id:i.id, p_done:to, p_actor:me}); return;
+  }
+  if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
+  if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, '片付けました'); return; }
+  if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
+  if (a === 'a_pick') { const n = el.dataset.n; el.classList.add('on'); await addItem(n, addCat); return; }
+  if (a === 'a_add') { const inp = $('a_name'); const n = inp.value.trim(); await addItem(n, CAT_OF[n] || addCat); inp.value = ''; inp.focus(); return; }
+  if (a === 'e_pri') { el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===el)); return; }
+  if (a === 'e_save') {
+    const id = el.closest('.sb').dataset.id; const nm = $('e_name').value.trim();
+    if (!nm) { toast('品名を入れてください'); return; }
+    const url = $('e_url').value.trim();
+    if (url && !/^https?:\/\//i.test(url)) { toast('URL は https:// から入れてください'); return; }
+    const p = Number(($('e_pri').querySelector('.on')||{dataset:{p:2}}).dataset.p);
+    el.disabled = true;
+    const r = await act('update_item', {p_id:id, p_name:nm, p_category:$('e_cat').value, p_qty:$('e_qty').value.trim(), p_note:$('e_note').value.trim(), p_url:url, p_priority:p}, '保存しました');
+    el.disabled = false; if (r) closeSheet(); return;
+  }
+  if (a === 'e_del') {
+    if (!el.classList.contains('arm')) { el.classList.add('arm'); el.textContent = 'もう一度押すと削除'; setTimeout(()=>{ if (el.isConnected) { el.classList.remove('arm'); el.textContent = '削除'; } }, 3000); return; }
+    const id = el.closest('.sb').dataset.id; closeSheet(); await act('delete_item', {p_id:id}, '削除しました'); return;
+  }
+  if (a === 'send') { sendMsg(); return; }
+  if (a === 's_name') { const v = $('s_me').value.trim().slice(0,20); if (!v) { toast('呼び名を入れてください'); return; } me = v; store.set('kl_name', me); toast('保存しました'); render(); return; }
+  if (a === 's_copy') {
+    const u = inviteUrl();
+    try{ await navigator.clipboard.writeText(u); toast('コピーしました'); }
+    catch(e){ const i = $('s_link'); i.focus(); i.select(); toast('リンクを選択しました。コピーしてください'); }
+    return;
+  }
+  if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: '買い物リストの招待です', url: inviteUrl()}); }catch(e){} return; }
+  if (a === 's_leave') { if (armed !== 'leave') { arm('leave'); return; } armed = null; leave(); return; }
+});
+async function sendMsg(){
+  const i = $('msg'); const v = i.value.trim(); if (!v) return;
+  i.value = '';
+  const r = await act('post_message', {p_actor:me, p_body:v});
+  if (!r) i.value = v;
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+  if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
+  else if (ev.target.id === 'msg') { ev.preventDefault(); sendMsg(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token && me) refresh(); });
+window.addEventListener('online', () => { if (token && me) refresh(); });
+boot();
+</script>
+</body>
+</html>
