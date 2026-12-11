@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="かいものメモ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2f7d5b">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-180.png?v=2">
 <title>かいものメモ</title>
 <style>
 :root{
@@ -157,7 +157,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.13'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.14'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -268,11 +268,11 @@ function onboard(msg){
   const o = $('onb'); o.classList.remove('hide');
   const nameField = `<div class="f"><label for="o_me">あなたの呼び名（例：パパ、ママ）</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
   if (token) {
-    o.innerHTML = `<div class="logo">🧺</div><h1>${APP_NAME}</h1><p class="lead">家族のリストに参加します</p>
+    o.innerHTML = `<div class="logo">🛒</div><h1>${APP_NAME}</h1><p class="lead">家族のリストに参加します</p>
       <div class="card">${nameField}<button class="btn" data-act="o_join" style="width:100%">はじめる</button></div>
       <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">別のリストを使う</button></p>`;
   } else {
-    o.innerHTML = `<div class="logo">🧺</div><h1>${APP_NAME}</h1><p class="lead">家族で同じ買い物リストを使えます</p>
+    o.innerHTML = `<div class="logo">🛒</div><h1>${APP_NAME}</h1><p class="lead">家族で同じ買い物リストを使えます</p>
       ${msg ? `<div class="card" style="border-color:var(--warn)">${esc(msg)}</div>` : ''}
       <div class="card"><h2>新しいリストを作る</h2>
         <div class="f"><label for="o_house">リストの名前（例：あべ家）</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
