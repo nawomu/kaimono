@@ -33,6 +33,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(saf
 h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .dot.off{background:var(--warn)}
+.xbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--sub);color:var(--ink);font-size:16px;line-height:1;flex:none}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;margin-top:8px}
 .seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -122,7 +123,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" title="接続状態"></span></div>
+    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" title="接続状態"></span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">カテゴリ</button>
       <button data-act="view" data-v="pri">優先度</button>
@@ -355,6 +356,8 @@ function render(force){
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
+  $('xbtn').classList.toggle('hide', tab === 'list');
+  $('dot').classList.toggle('hide', tab !== 'list');
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
   document.body.classList.toggle('talk', tab === 'talk');
   const m = $('main');
