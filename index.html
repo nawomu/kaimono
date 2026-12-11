@@ -54,6 +54,7 @@ main{flex:1;padding:12px 12px 150px}
 .row .qty{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:13px;vertical-align:2px}
 .row .pri{color:var(--hi);font-weight:700;margin-right:4px}
 .row .ed{flex:none;width:38px;height:40px;border-radius:10px;color:var(--sub);font-size:17px}
+.row .ed.mm{width:auto;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);background:var(--bg)}
 .row .ed.arm{width:auto;padding:0 10px;background:var(--warn);color:#fff;font-size:13px;font-weight:700}
 .row.done .nm{text-decoration:line-through;color:var(--sub)}
 .row.done .emo{opacity:.45}
@@ -150,7 +151,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.6'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.7'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -186,8 +187,23 @@ const CATALOG = {
          ['🪥','歯ブラシ'],['🪥','歯みがき粉'],['🗑️','ゴミ袋'],['🧽','スポンジ'],['📦','ラップ'],['📦','アルミホイル'],['📦','保存袋'],['😷','マスク'],['💊','薬'],['🩹','ばんそうこう'],['🔋','電池'],['💡','電球']],
   other:[]
 };
+const YOMI = {
+  '白菜':'はくさい','ほうれん草':'ほうれんそう','小松菜':'こまつな','玉ねぎ':'たまねぎ','大根':'だいこん','大葉':'おおば','枝豆':'えだまめ',
+  '豚バラ':'ぶたばら','豚こま':'ぶたこま','豚ロース':'ぶたろーす','豚ひき肉':'ぶたひきにく','鶏もも':'とりもも','鶏むね':'とりむね','手羽先':'てばさき','鶏ひき肉':'とりひきにく','合いびき肉':'あいびきにく','牛こま':'ぎゅうこま','牛ステーキ':'ぎゅうすてーき','鮭':'さけ','刺身':'さしみ',
+  'お弁当':'おべんとう','天ぷら':'てんぷら','餃子':'ぎょうざ','冷凍うどん':'れいとううどん','冷凍チャーハン':'れいとうちゃーはん','冷凍野菜':'れいとうやさい','冷凍餃子':'れいとうぎょうざ','豆腐':'とうふ','油揚げ':'あぶらあげ','納豆':'なっとう',
+  '牛乳':'ぎゅうにゅう','豆乳':'とうにゅう','卵':'たまご','ピザ用チーズ':'ぴざようちーず','生クリーム':'なまくりーむ',
+  '食パン':'しょくぱん','お米':'おこめ','焼きそば':'やきそば','小麦粉':'こむぎこ','パン粉':'ぱんこ','片栗粉':'かたくりこ',
+  '塩':'しお','砂糖':'さとう','料理酒':'りょうりしゅ','酢':'す','サラダ油':'さらだあぶら','ごま油':'ごまあぶら','だしの素':'だしのもと','鶏がらスープの素':'とりがらすーぷのもと',
+  'ツナ缶':'つなかん','トマト缶':'とまとかん','さば缶':'さばかん','コーン缶':'こーんかん','かつお節':'かつおぶし','カップ麺':'かっぷめん','インスタントみそ汁':'いんすたんとみそしる','お菓子':'おかし',
+  '水':'みず','お茶':'おちゃ','麦茶':'むぎちゃ','紅茶':'こうちゃ','野菜ジュース':'やさいじゅーす','炭酸水':'たんさんすい','日本酒':'にほんしゅ',
+  '食器用洗剤':'しょっきようせんざい','洗濯洗剤':'せんたくせんざい','柔軟剤':'じゅうなんざい','歯ブラシ':'はぶらし','歯みがき粉':'はみがきこ','ゴミ袋':'ごみぶくろ','保存袋':'ほぞんぶくろ','薬':'くすり','電池':'でんち','電球':'でんきゅう'
+};
+const kana = s => String(s||'').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase().replace(/\s+/g,'');
 const EMO = {}, CAT_OF = {};
-for (const k in CATALOG) for (const [e,n] of CATALOG[k]) { EMO[n]=e; CAT_OF[n]=k; }
+for (const k in CATALOG) for (const [e,n] of CATALOG[k]) {
+  EMO[n]=e; CAT_OF[n]=k;
+  for (const alt of [YOMI[n], kana(n)]) if (alt && !EMO[alt]) { EMO[alt]=e; CAT_OF[alt]=k; }
+}
 const CAT_MAP = Object.fromEntries(CATS.map(c=>[c.k,c]));
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
@@ -368,7 +384,7 @@ function leave(msg){
 
 /* ---------- 表示 ---------- */
 const catOf = i => CAT_MAP[i.category] ? i.category : 'other';
-const emoOf = i => EMO[i.name] || CAT_MAP[catOf(i)].e;
+const emoOf = i => EMO[i.name] || EMO[kana(i.name)] || CAT_MAP[catOf(i)].e;
 const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
 const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
 
@@ -401,7 +417,7 @@ function rowHtml(i){
     <span class="emo">${emoOf(i)}</span>
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="優先 高">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
-    <button class="ed" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}を編集">✎</button><button class="ed${darm?' arm':''}" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">${darm?'削除する':'🗑'}</button></div>`;
+    <button class="ed mm" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">メモ</button><button class="ed${darm?' arm':''}" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">${darm?'削除する':'🗑'}</button></div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
@@ -471,20 +487,38 @@ function openSheet(html){ $('sheet').innerHTML = html; $('back').classList.add('
 function closeSheet(){ $('back').classList.remove('on'); $('sheet').innerHTML = ''; }
 function addSheet(){
   openSheet(`<div class="sh"><b>買うものを追加</b><button data-act="close" aria-label="閉じる">✕</button></div>
-    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
   drawAdd();
+  $('a_name').focus();
 }
 function drawAdd(){
   if (!$('a_chips')) return;
-  $('a_chips').innerHTML = CATS.map(c=>`<button class="${c.k===addCat?'on':''}" data-act="a_cat" data-k="${c.k}">${c.e} ${esc(c.n)}</button>`).join('');
+  const q = kana($('a_name').value);
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
-  const base = CATALOG[addCat] || [];
-  const seen = new Set(base.map(x=>x[1]));
-  const extra = state.items.filter(i=>i.done && catOf(i)===addCat && !seen.has(i.name)).map(i=>[CAT_MAP[addCat].e, i.name]);
-  const all = base.concat(extra);
-  $('a_grid').innerHTML = all.length ? all.map(([e,n])=>`<button class="tile${onList.has(n)?' on':''}" data-act="a_pick" data-n="${esc(n)}"><span class="e">${e}</span><span class="t">${esc(n)}</span></button>`).join('')
-    : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">上の欄に品名を入れて「追加」を押してください。</p>`;
+  let all;
+  $('a_chips').classList.toggle('hide', !!q);
+  if (q) {
+    const seen = new Set(), hits = [];
+    const push = (e,n,k) => {
+      if (seen.has(n)) return;
+      const a = kana(n), b = YOMI[n] || '';
+      const r = (a.startsWith(q) || b.startsWith(q)) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
+      if (r < 0) return; seen.add(n); hits.push([r,e,n,k]);
+    };
+    for (const i of state.items) push(emoOf(i), i.name, catOf(i));
+    for (const k in CATALOG) for (const [e,n] of CATALOG[k]) push(e,n,k);
+    hits.sort((x,y)=>x[0]-y[0]);
+    all = hits.slice(0,24).map(h=>[h[1],h[2],h[3]]);
+  } else {
+    $('a_chips').innerHTML = CATS.map(c=>`<button class="${c.k===addCat?'on':''}" data-act="a_cat" data-k="${c.k}">${esc(c.n)}</button>`).join('');
+    const base = CATALOG[addCat] || [];
+    const seen = new Set(base.map(x=>x[1]));
+    const extra = state.items.filter(i=>i.done && catOf(i)===addCat && !seen.has(i.name)).map(i=>[emoOf(i), i.name]);
+    all = base.concat(extra).map(x=>[x[0],x[1],addCat]);
+  }
+  $('a_grid').innerHTML = all.length ? all.map(([e,n,k])=>`<button class="tile${onList.has(n)?' on':''}" data-act="a_pick" data-n="${esc(n)}" data-k="${k}"><span class="e">${e}</span><span class="t">${esc(n)}</span></button>`).join('')
+    : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">${q ? '候補はありません。「追加」を押すと、このまま追加します。' : '上の欄に品名を入れて「追加」を押してください。'}</p>`;
 }
 async function addItem(name, cat){
   name = String(name||'').trim();
@@ -494,16 +528,17 @@ async function addItem(name, cat){
 }
 function editSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
-  openSheet(`<div class="sh"><b>編集</b><button data-act="close" aria-label="閉じる">✕</button></div>
+  openSheet(`<div class="sh"><b>${esc(i.name)}</b><button data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb" data-id="${i.id}">
+      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"></div>
       <div class="f"><label for="e_name">品名</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" autocomplete="off"></div>
-      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" autocomplete="off"></div>
       <div class="f"><label for="e_cat">カテゴリ</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select></div>
       <div class="f"><label for="e_qty">数量</label><input type="text" id="e_qty" maxlength="20" value="${esc(i.qty)}" placeholder="例：2、1パック" autocomplete="off"></div>
       <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
       <div class="f"><label>優先度</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'高'],[2,'中'],[3,'低']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="line"><button class="btn danger" data-act="e_del">削除</button><button class="btn" data-act="e_save" style="flex:1">保存</button></div>
     </div>`);
+  const n = $('e_note'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){}
 }
 
 /* ---------- 操作 ---------- */
@@ -525,12 +560,12 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, '削除しました'); return; }
-  if (a === 'memo') { ev.stopPropagation(); memoSheet(el.dataset.id); return; }
+  if (a === 'memo') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'メモを保存しました'); el.disabled = false; if (r) closeSheet(); return; }
   if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, '片付けました'); return; }
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
-  if (a === 'a_pick') { const n = el.dataset.n; el.classList.add('on'); await addItem(n, addCat); return; }
-  if (a === 'a_add') { const inp = $('a_name'); const n = inp.value.trim(); await addItem(n, CAT_OF[n] || addCat); inp.value = ''; inp.focus(); return; }
+  if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
+  if (a === 'a_add') { const inp = $('a_name'); const n = inp.value.trim(); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
   if (a === 'e_pri') { el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===el)); return; }
   if (a === 'e_save') {
     const id = el.closest('.sb').dataset.id; const nm = $('e_name').value.trim();
@@ -564,9 +599,11 @@ async function sendMsg(){
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
+document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
   if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
+  else if (ev.target.id === 'e_note') { ev.preventDefault(); document.querySelector('[data-act="e_save"]').click(); }
   else if (ev.target.id === 'm_note') { ev.preventDefault(); document.querySelector('[data-act="m_save"]').click(); }
   else if (ev.target.id === 'msg') { ev.preventDefault(); sendMsg(); }
 });
