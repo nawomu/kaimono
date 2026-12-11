@@ -157,21 +157,21 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="リストを切り替える">BuyMemoZ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
+    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="Switch list">BuyMemoZ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="Back to list">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">Category</button>
       <button data-act="view" data-v="pri">Priority</button>
     </div>
   </header>
   <main id="main"></main>
-  <div id="composer"><div class="chips" id="cto" aria-label="書き込む相手"></div><div class="in">
-    <input type="text" id="msg" placeholder="メッセージやメモを書く" maxlength="500" enterkeyhint="send">
+  <div id="composer"><div class="chips" id="cto" aria-label="Send to"></div><div class="in">
+    <input type="text" id="msg" placeholder="Message or memo" maxlength="500" enterkeyhint="send">
     <button class="btn" data-act="send">Send</button>
   </div></div>
   <nav><div class="in">
     <button class="tab" data-act="tab" data-t="stock"><span class="ic">📦</span>Stock</button>
     <button class="tab" data-act="tab" data-t="hist"><span class="ic">🕘</span>History</button>
-    <button class="add" data-act="add" aria-label="買うものを追加">＋</button>
+    <button class="add" data-act="add" aria-label="Add item">＋</button>
     <button class="tab" data-act="tab" data-t="talk"><span class="ic">💬</span>Chat</button>
     <button class="tab" data-act="tab" data-t="set"><span class="ic">⚙️</span>Settings</button>
   </div></nav>
@@ -185,20 +185,20 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.41'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.42'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
-  {k:'veg',   n:'果物・野菜',   e:'🥬'},
-  {k:'meat',  n:'肉・魚',       e:'🥩'},
-  {k:'deli',  n:'惣菜・冷凍',   e:'🍱'},
-  {k:'dairy', n:'乳製品・卵',   e:'🥛'},
-  {k:'staple',n:'パン・米・麺', e:'🍞'},
-  {k:'season',n:'調味料',       e:'🧂'},
-  {k:'can',   n:'瓶・缶・乾物', e:'🥫'},
-  {k:'drink', n:'飲み物・お酒', e:'🍶'},
-  {k:'daily', n:'日用品・薬',   e:'🧻'},
-  {k:'other', n:'その他',       e:'🛍️'}
+  {k:'veg',   n:'Fruit & Veg',   e:'🥬'},
+  {k:'meat',  n:'Meat & Fish',       e:'🥩'},
+  {k:'deli',  n:'Deli & Frozen',   e:'🍱'},
+  {k:'dairy', n:'Dairy & Eggs',   e:'🥛'},
+  {k:'staple',n:'Bread, Rice, Noodles', e:'🍞'},
+  {k:'season',n:'Seasoning',       e:'🧂'},
+  {k:'can',   n:'Cans & Dry', e:'🥫'},
+  {k:'drink', n:'Drinks', e:'🍶'},
+  {k:'daily', n:'Home & Health',   e:'🧻'},
+  {k:'other', n:'Other',       e:'🛍️'}
 ];
 const CATALOG = {
   veg:[['🍎','りんご'],['🍌','バナナ'],['🍊','みかん'],['🍋','レモン'],['🍓','いちご'],['🥝','キウイ'],['🍇','ぶどう'],['🥑','アボカド'],
@@ -272,12 +272,12 @@ let collapsed = new Set(), addCat = 'veg', timer = null, armed = null, armTimer 
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
 function errMsg(e){
   const m = String((e && e.message) || e || '');
-  if (m.includes('invalid_token')) return 'このリストは見つかりません';
-  if (m.includes('item_not_found')) return 'すでに消されています';
-  if (m.includes('too_many_photos')) return '写真は300枚までです';
-  if (m.includes('check constraint')) return '文字数が多すぎるか、空です';
-  if (m.includes('Failed to fetch') || m.includes('NetworkError') || m.includes('Load failed')) return '通信できません。電波を確認してください';
-  return 'うまくいきませんでした';
+  if (m.includes('invalid_token')) return 'List not found';
+  if (m.includes('item_not_found')) return 'Already deleted';
+  if (m.includes('too_many_photos')) return 'Max 300 photos';
+  if (m.includes('check constraint')) return 'Too long or empty';
+  if (m.includes('Failed to fetch') || m.includes('NetworkError') || m.includes('Load failed')) return 'Offline. Check your connection';
+  return 'Something went wrong';
 }
 async function rpc(fn, args){
   const {data, error} = await sb.rpc(fn, args);
@@ -300,12 +300,12 @@ function switchTo(t, keepTab){
 }
 function listsSheet(){
   const ls = getLists();
-  openSheet(`<div class="sh"><b>リストを切り替える</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
+  openSheet(`<div class="sh"><b>Switch list</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      <div class="sec" style="margin-bottom:16px">${ls.map(l=>`<button class="lrow" data-act="l_pick" data-t="${l.t}"><span class="ck">${l.t===token?'✓':''}</span><span>${esc(l.name||'（名前なし）')}</span></button>`).join('')}</div>
-      <div class="card"><h2>新しいリストを作る</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="例：自分用、実家" autocomplete="off"><button class="btn" data-act="l_create">Create</button></div>
-        <p>作ったリストは、招待リンクを送った人だけが見られます。だれにも送らなければ自分だけのリストです。</p></div>
-      <div class="card"><h2>招待リンクで参加する</h2><div class="line"><input type="text" id="l_link" placeholder="届いたリンクを貼り付け" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div></div>
+      <div class="sec" style="margin-bottom:16px">${ls.map(l=>`<button class="lrow" data-act="l_pick" data-t="${l.t}"><span class="ck">${l.t===token?'✓':''}</span><span>${esc(l.name||'(no name)')}</span></button>`).join('')}</div>
+      <div class="card"><h2>New list</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="e.g. Private, Parents" autocomplete="off"><button class="btn" data-act="l_create">Create</button></div>
+        <p>Only people with the invite link can see a list. Share it with no one to keep it private.</p></div>
+      <div class="card"><h2>Join with a link</h2><div class="line"><input type="text" id="l_link" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div></div>
     </div>`);
   $('sheet').classList.add('tall');
 }
@@ -328,7 +328,7 @@ function putTokenInUrl(){
 function inviteUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', token); return u.toString(); }
 
 function boot(){
-  if (!window.supabase) { document.body.innerHTML = '<p style="padding:24px">読み込みに失敗しました。通信環境を確認して、もう一度開いてください。</p>'; return; }
+  if (!window.supabase) { document.body.innerHTML = '<p style="padding:24px">Could not load. Check your connection and reopen.</p>'; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
   token = readToken();
   me = (store.get('kl_name') || '').slice(0,20);
@@ -338,21 +338,21 @@ function boot(){
 function onboard(msg){
   $('app').classList.add('hide');
   const o = $('onb'); o.classList.remove('hide');
-  const nameField = `<div class="f"><label for="o_me">あなたの呼び名（例：パパ、ママ）</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
+  const nameField = `<div class="f"><label for="o_me">Your name (e.g. Dad, Mom)</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
   if (token) {
-    o.innerHTML = `<div class="logo"><img src="icon-180.png?v=4" alt="BuyMemoZ" width="96" height="96"></div><h1>${APP_NAME}</h1><p class="lead">家族のリストに参加します</p>
+    o.innerHTML = `<div class="logo"><img src="icon-180.png?v=4" alt="BuyMemoZ" width="96" height="96"></div><h1>${APP_NAME}</h1><p class="lead">Join the shared list</p>
       <div class="card"><div id="o_names"></div>${nameField}<button class="btn" data-act="o_join" style="width:100%">Start</button></div>
-      <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">別のリストを使う</button></p>`;
+      <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">Use another list</button></p>`;
     knownNames(token);
   } else {
-    o.innerHTML = `<div class="logo"><img src="icon-180.png?v=4" alt="BuyMemoZ" width="96" height="96"></div><h1>${APP_NAME}</h1><p class="lead">家族で同じ買い物リストを使えます</p>
+    o.innerHTML = `<div class="logo"><img src="icon-180.png?v=4" alt="BuyMemoZ" width="96" height="96"></div><h1>${APP_NAME}</h1><p class="lead">One shopping list for the whole family</p>
       ${msg ? `<div class="card" style="border-color:var(--warn)">${esc(msg)}</div>` : ''}
-      <div class="card"><h2>新しいリストを作る</h2>
-        <div class="f"><label for="o_house">リストの名前（例：あべ家）</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
+      <div class="card"><h2>New list</h2>
+        <div class="f"><label for="o_house">List name (e.g. Home)</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
         ${nameField}
         <button class="btn" data-act="o_create" style="width:100%">Create</button></div>
-      <div class="card"><h2>招待リンクで参加する</h2>
-        <div class="f"><label for="o_link">家族から届いたリンクを貼り付け</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
+      <div class="card"><h2>Join with a link</h2>
+        <div class="f"><label for="o_link">Paste the invite link</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
         <button class="btn ghost" data-act="o_paste" style="width:100%">Next</button></div>`;
   }
 }
@@ -367,7 +367,7 @@ async function knownNames(t){
     const names = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
     const hn = st.household && st.household.name;
     $('o_names').innerHTML = (hn ? `<h2>${esc(hn)}</h2>` : '') + (names.length
-      ? `<div class="f"><label>前に使っていた呼び名を押すと、すぐ始められます</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${names.map(n=>`<button data-act="o_pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : '');
+      ? `<div class="f"><label>Tap a name you used before to start</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${names.map(n=>`<button data-act="o_pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>` : '');
   }catch(e){}
 }
 async function onbAct(a, btn){
@@ -376,15 +376,15 @@ async function onbAct(a, btn){
   if (a==='o_reset'){ token=null; store.del('kl_token'); putTokenInUrl(); onboard(); return; }
   if (a==='o_paste'){
     const m = ($('o_link').value||'').match(UUID_RE);
-    if (!m) { toast('リンクが正しくないようです'); return; }
+    if (!m) { toast('This link looks wrong'); return; }
     token = m[0].toLowerCase(); onboard(); return;
   }
-  if (!nm) { toast('呼び名を入れてください'); return; }
+  if (!nm) { toast('Enter your name'); return; }
   btn.disabled = true;
   try{
     if (a==='o_create'){
       const hn = ($('o_house').value||'').trim();
-      if (!hn) { toast('リストの名前を入れてください'); return; }
+      if (!hn) { toast('Enter a list name'); return; }
       token = await rpc('create_household', {p_name: hn});
     } else {
       await rpc('get_state', {p_token: token});
@@ -392,7 +392,7 @@ async function onbAct(a, btn){
     me = nm; store.set('kl_name', me);
     start();
   }catch(e){
-    if (String(e.message||'').includes('invalid_token')) { token=null; store.del('kl_token'); putTokenInUrl(); onboard('このリンクのリストは見つかりませんでした。'); }
+    if (String(e.message||'').includes('invalid_token')) { token=null; store.del('kl_token'); putTokenInUrl(); onboard('List not found.'); }
     else toast(errMsg(e));
   }finally{ btn.disabled = false; }
 }
@@ -437,8 +437,8 @@ async function checkUpdate(manual){
       if (!manual && ($('back').classList.contains('on') || ($('msg') && $('msg').value))) return; // 入力中は邪魔しない
       try{ sessionStorage.setItem('kl_upd', m[1]); }catch(e){}
       reloadTo(m[1]);
-    } else if (manual) toast('最新の状態です');
-  }catch(e){ if (manual) toast('確認できませんでした。電波を確認してください'); }
+    } else if (manual) toast('Up to date');
+  }catch(e){ if (manual) toast('Could not check. Are you offline?'); }
 }
 
 /* ---------- 品物の写真 ---------- */
@@ -474,9 +474,9 @@ document.addEventListener('change', async ev => {
   try{
     const data = await shrinkPhoto(f);
     photos[editName] = data; drawEditPhoto();
-    const ok = await act('set_photo', {p_name: editName, p_data: data}, '写真を付けました');
+    const ok = await act('set_photo', {p_name: editName, p_data: data}, 'Photo added');
     if (!ok) { delete photos[editName]; drawEditPhoto(); }
-  }catch(e){ toast('この画像は使えませんでした'); }
+  }catch(e){ toast('Could not use this image'); }
 });
 
 /* ---------- 同期 ---------- */
@@ -493,7 +493,7 @@ function refresh(){
       if (s.photos_at !== photosAt) { photosAt = s.photos_at; loadPhotos(); }
       $('dot').classList.remove('off'); render();
     }catch(e){
-      if (String(e.message||'').includes('invalid_token')) { leave('このリストは見つかりませんでした。'); return; }
+      if (String(e.message||'').includes('invalid_token')) { leave('List not found.'); return; }
       $('dot').classList.add('off');
     }finally{
       inflight = null;
@@ -559,22 +559,22 @@ function rowHtml(i){
   const meta = [];
   if (i.done && i.note) meta.push(esc(i.note));
   if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">Open link</a>`);
-  if (i.done && i.done_by) meta.push(esc(i.done_by) + 'が購入');
-  const memo = (i.done || !i.note) ? '' : `<br><button class="memo has" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)}のメモ">${esc(i.note)}</button>`;
+  if (i.done && i.done_by) meta.push(esc(i.done_by) + ' bought');
+  const memo = (i.done || !i.note) ? '' : `<br><button class="memo has" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)} memo">${esc(i.note)}</button>`;
   const stk = (state.stock||[]).find(x=>x.name===i.name);
   const darm = armed === 'del:' + i.id;
   return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}" role="button" aria-pressed="${i.done?'true':'false'}">
     <span class="emo">${picHtml(i.name, emoOf(i))}</span>
-    <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="優先 高">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}${stk?`<span class="stk" title="Stockとつながっています（家に${stk.qty}）">📦${stk.qty}</span>`:''}</span>${memo}
+    <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}${stk?`<span class="stk" title="Linked to Stock (${stk.qty} at home)">📦${stk.qty}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${darm
-      ? `<button class="xbtn sm" data-act="unarm" aria-label="削除をやめて閉じる">✕</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除する">Delete</button>`
-      : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}を在庫に登録">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">🗑</button>`}</div>`;
+      ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">Delete</button>`
+      : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}: add to Stock">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: memo and edit">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">🗑</button>`}</div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
-  openSheet(`<div class="sh"><b>${esc(i.name)} のメモ</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
-    <div class="sb" data-id="${i.id}"><div class="line f"><input type="text" id="m_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="m_save">Save</button></div></div>`);
+  openSheet(`<div class="sh"><b>${esc(i.name)} memo</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+    <div class="sb" data-id="${i.id}"><div class="line f"><input type="text" id="m_note" maxlength="200" value="${esc(i.note)}" placeholder="e.g. 500g, 2 packs, brand" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="m_save">Save</button></div></div>`);
   const inp = $('m_note'); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
 }
 function secHtml(key, title, arr, extra){
@@ -585,7 +585,7 @@ function listHtml(){
   const todo = state.items.filter(i=>!i.done), done = state.items.filter(i=>i.done);
   const ord = (a,b)=> (a.priority-b.priority) || (a.created_at < b.created_at ? -1 : 1);
   let h = '';
-  if (!todo.length) h += `<div class="empty"><div class="big">🧺</div><p>買うものはありません。<br>下の「＋」から追加できます。</p></div>`;
+  if (!todo.length) h += `<div class="empty"><div class="big">🧺</div><p>Nothing to buy.<br>Tap + to add.</p></div>`;
   if (!GROUPED) {
     const ci = k => CATS.findIndex(c=>c.k===k);
     const a = todo.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
@@ -593,12 +593,12 @@ function listHtml(){
   } else if (view === 'cat') {
     for (const c of CATS) { const a = todo.filter(i=>catOf(i)===c.k).sort(ord); if (a.length) h += secHtml('c:'+c.k, esc(c.n), a); }
   } else {
-    for (const [p,l] of [[1,'🔴 優先 高'],[2,'🟡 優先 中'],[3,'⚪ 優先 低']]) { const a = todo.filter(i=>i.priority===p).sort((a,b)=>a.created_at<b.created_at?-1:1); if (a.length) h += secHtml('p:'+p, l, a); }
+    for (const [p,l] of [[1,'🔴 High'],[2,'🟡 Mid'],[3,'⚪ Low']]) { const a = todo.filter(i=>i.priority===p).sort((a,b)=>a.created_at<b.created_at?-1:1); if (a.length) h += secHtml('p:'+p, l, a); }
   }
   if (done.length) {
     done.sort((a,b)=> (a.done_at||'') < (b.done_at||'') ? 1 : -1);
     const arm = armed === 'clear';
-    h += secHtml('done', 'Done', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'Clear'}</button>`);
+    h += secHtml('done', 'Done', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'Tap again to clear':'Clear'}</button>`);
   }
   return h;
 }
@@ -608,16 +608,16 @@ function getMemos(){ try{ const a = JSON.parse(store.get('kl_memos') || '[]'); r
 function drawChatTo(){
   const ls = getLists(); const cur = ls.find(l=>l.t===token);
   const others = ls.filter(l=>l.t!==token);
-  let h = `<button class="${chatTo==='list'?'on':''}" data-act="c_to" data-v="list">${esc((cur && cur.name) || (state.household && state.household.name) || 'リスト')}</button>`;
-  h += others.slice(0,2).map(l=>`<button data-act="c_list" data-t="${l.t}">${esc(l.name||'（名前なし）')}</button>`).join('');
-  if (others.length > 2) h += `<button data-act="lists" aria-label="ほかのリストを選ぶ">＋${others.length-2}</button>`;
+  let h = `<button class="${chatTo==='list'?'on':''}" data-act="c_to" data-v="list">${esc((cur && cur.name) || (state.household && state.household.name) || 'List')}</button>`;
+  h += others.slice(0,2).map(l=>`<button data-act="c_list" data-t="${l.t}">${esc(l.name||'(no name)')}</button>`).join('');
+  if (others.length > 2) h += `<button data-act="lists" aria-label="Other lists">＋${others.length-2}</button>`;
   h += `<button class="${chatTo==='me'?'on':''}" data-act="c_to" data-v="me">Only me</button>`;
   $('cto').innerHTML = h;
-  $('msg').placeholder = chatTo==='me' ? '自分用のメモ（この端末だけに保存）' : 'メンバーへメッセージ';
+  $('msg').placeholder = chatTo==='me' ? 'Private memo (this device only)' : 'Message to members';
 }
 function memoHtml(){
   const ms = getMemos();
-  if (!ms.length) return `<div class="empty"><div class="big">📝</div><p>自分だけのメモです。ほかのメンバーには見えません。<br>この端末の中だけに保存されます。</p></div>`;
+  if (!ms.length) return `<div class="empty"><div class="big">📝</div><p>Private memos. Members can't see them.<br>Saved on this device only.</p></div>`;
   let h = '', day = '';
   for (const m of ms) {
     const d = fmtDay(m.at);
@@ -638,26 +638,26 @@ function evGroups(kind){
 }
 function histHtml(){
   const groups = evGroups('bought');
-  if (!groups.length) return `<div class="empty"><div class="big">🕘</div><p>買ったものの記録が、ここに並びます。</p></div>`;
+  if (!groups.length) return `<div class="empty"><div class="big">🕘</div><p>Your purchase history appears here.</p></div>`;
   let h = '', day = '';
   for (const g of groups) {
     const d = fmtDay(g.first);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
     const cnt = new Map(); for (const x of g.items) cnt.set(x, (cnt.get(x)||0) + 1);
-    h += `<div class="ev buy"><div class="who"><span>${esc(g.actor||'だれか')}が購入しました</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
+    h += `<div class="ev buy"><div class="who"><span>${esc(g.actor||'Someone')} bought this</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
   }
   return h;
 }
 function chatHtml(){
   if (chatTo === 'me') return memoHtml();
   const groups = evGroups('message');
-  if (!groups.length) return `<div class="empty"><div class="big">💬</div><p>メンバーへのメッセージや、自分用のメモを下の欄から書けます。</p></div>`;
+  if (!groups.length) return `<div class="empty"><div class="big">💬</div><p>Write a message to members, or a private memo, below.</p></div>`;
   let h = '', day = '';
   for (const g of groups) {
     const d = fmtDay(g.first);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
     const mine = g.actor === me;
-    h += `<div class="ev msg${mine?' me':''}">${mine?'':`<div class="who">${esc(g.actor||'だれか')}</div>`}<div class="bub">${esc(g.items[0])}</div><div class="tm">${fmtTime(g.first)}</div></div>`;
+    h += `<div class="ev msg${mine?' me':''}">${mine?'':`<div class="who">${esc(g.actor||'Someone')}</div>`}<div class="bub">${esc(g.items[0])}</div><div class="tm">${fmtTime(g.first)}</div></div>`;
   }
   return h;
 }
@@ -668,31 +668,31 @@ function stockHtml(){
   const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
                 .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
-  let h = `<div class="line f"><input type="text" id="st_name" placeholder="さがす・登録する（例：シャンプー）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div>`;
-  if (!all.length) return h + `<div class="empty"><div class="big">📦</div><p>家にあるものと、その数を記録できます。<br>使ったら「−」、買ったら自動で増えます。</p></div>`;
-  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">見つかりません。「Add」を押すと、在庫に登録します。</p>`;
+  let h = `<div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div>`;
+  if (!all.length) return h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
+  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">Not found. Tap Add to put it in Stock.</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
-      ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="削除をやめて閉じる">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
-        : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}を1つ減らす"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="在庫 ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}を1つ増やす">＋</button>
-           <button class="ed mm${on?' onl':''}" data-act="st_buy" data-id="${x.id}"${on?' disabled':''} aria-label="${on ? esc(x.name)+'は買うものリストに入っています' : esc(x.name)+'を買うものリストに追加'}">${on?'✓ List':'+ List'}</button><button class="ed tr" data-act="st_del" data-id="${x.id}" aria-label="${esc(x.name)}を在庫から削除">🗑</button>`}</div>`;
+      ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
+        : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}: minus 1"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="Stock ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}: plus 1">＋</button>
+           <button class="ed mm${on?' onl':''}" data-act="st_buy" data-id="${x.id}"${on?' disabled':''} aria-label="${on ? esc(x.name)+' is on the list' : esc(x.name)+': add to list'}">${on?'✓ List':'+ List'}</button><button class="ed tr" data-act="st_del" data-id="${x.id}" aria-label="${esc(x.name)}: remove from Stock">🗑</button>`}</div>`;
   }).join('') + `</div>`;
   return h;
 }
 function setHtml(){
   const arm = armed === 'leave';
-  return `<div class="card"><h2>あなたの呼び名</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
-      <p>買ったときやメッセージに表示されます。</p></div>
-    <div class="card"><h2>家族を招待する</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
+  return `<div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
+      <p>Shown on purchases and messages.</p></div>
+    <div class="card"><h2>Invite family</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
       <div class="line"><button class="btn" data-act="s_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">Share</button>':''}</div>
-      <p>このリンクを開いた人は、だれでもリストを見て書き込めます。家族にだけ送ってください。</p></div>
-    <div class="card"><h2>iPhone でアプリのように使う</h2><p style="margin-top:0">Safari でこの画面を開き、共有ボタンから「ホーム画面に追加」を選びます。追加したアイコンから開いたら、もう一度呼び名を入れてください。</p></div>
-    <div class="card"><h2>アプリの更新</h2><button class="btn ghost" data-act="s_update">最新版を確認する</button>
-      <p>ふだんは開いたときに自動で最新版になります。今の版：${BUILD}</p></div>
-    <div class="card"><h2>この端末でリストを使うのをやめる</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'もう一度押すと抜けます':'リストから抜ける'}</button>
-      <p>リストのデータは消えません。招待リンクがあればまた入れます。</p></div>`;
+      <p>Anyone with this link can read and edit the list. Send it to family only.</p></div>
+    <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
+    <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
+      <p>Updates automatically when opened. Version: ${BUILD}</p></div>
+    <div class="card"><h2>Stop using this list on this device</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'Tap again to leave':'Leave list'}</button>
+      <p>List data is kept. You can rejoin with the invite link.</p></div>`;
 }
 
 /* ---------- シート ---------- */
@@ -706,8 +706,8 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet)
 function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
 function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 function addSheet(){
-  openSheet(`<div class="sh"><b>買うものを追加</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
-    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
+  openSheet(`<div class="sh"><b>Add item</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
   $('sheet').classList.add('tall');
   drawAdd();
@@ -739,12 +739,12 @@ function drawAdd(){
     all = base.concat(extra).map(x=>[x[0],x[1],addCat]);
   }
   $('a_grid').innerHTML = all.length ? all.map(([e,n,k])=>`<button class="tile${onList.has(n)?' on':''}" data-act="a_pick" data-n="${esc(n)}" data-k="${k}"><span class="e">${picHtml(n, e)}</span><span class="t">${esc(n)}</span></button>`).join('')
-    : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">${q ? '候補はありません。「追加」を押すと、このまま追加します。' : '上の欄に品名を入れて「追加」を押してください。'}</p>`;
+    : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">${q ? 'No match. Tap Add to add it as typed.' : 'Type a name above and tap Add.'}</p>`;
 }
 async function addItem(name, cat){
   name = String(name||'').trim();
-  if (!name) { toast('品名を入れてください'); return; }
-  const r = await act('add_item', {p_name:name, p_category:cat||'', p_qty:'', p_actor:me}, `「${name}」を追加しました`);
+  if (!name) { toast('Enter a name'); return; }
+  const r = await act('add_item', {p_name:name, p_category:cat||'', p_qty:'', p_actor:me}, `“${name}” added`);
   if (r) drawAdd();
 }
 let editId = null, editName = '';
@@ -752,11 +752,11 @@ function editSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
   editId = i.id; editName = i.name;
   const memo = [i.qty, i.note].filter(Boolean).join(' '); // 以前の「数量」はメモにまとめる
-  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">Save</button><button class="btn danger" data-act="e_del">Delete</button><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
+  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">Save</button><button class="btn danger" data-act="e_del">Delete</button><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
       <div class="f"><label for="e_name">Name</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" enterkeyhint="done" autocomplete="off"></div>
-      <div class="f"><label for="e_note">Memo</label><input type="text" id="e_note" maxlength="200" value="${esc(memo)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"></div>
-      <div class="f phf"><button class="phb" id="e_phb" data-act="e_photo" aria-label="写真を付ける"></button>
+      <div class="f"><label for="e_note">Memo</label><input type="text" id="e_note" maxlength="200" value="${esc(memo)}" placeholder="e.g. 500g, 2 packs, brand" enterkeyhint="done" autocomplete="off"></div>
+      <div class="f phf"><button class="phb" id="e_phb" data-act="e_photo" aria-label="Add photo"></button>
         <div><label style="margin-bottom:6px">Photo</label><button class="mini" data-act="e_photo" style="margin-left:0">Choose</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">Remove</button></div>
         <input type="file" id="e_file" accept="image/*" hidden></div>
       <div class="f"><label>Priority</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'High'],[2,'Mid'],[3,'Low']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
@@ -784,14 +784,14 @@ document.addEventListener('click', async ev => {
   if (a === 'c_mdel') { store.set('kl_memos', JSON.stringify(getMemos().filter(m=>m.at!==el.dataset.at))); render(); return; }
   if (a === 'l_pick') { const t = el.dataset.t; if (t === token) { closeSheet(); return; } switchTo(t); return; }
   if (a === 'l_create') {
-    const nm = ($('l_new').value||'').trim(); if (!nm) { toast('リストの名前を入れてください'); return; }
+    const nm = ($('l_new').value||'').trim(); if (!nm) { toast('Enter a list name'); return; }
     el.disabled = true;
-    try{ const t = await rpc('create_household', {p_name: nm}); rememberList(t, nm); switchTo(t); toast(`「${nm}」を作りました`); }
+    try{ const t = await rpc('create_household', {p_name: nm}); rememberList(t, nm); switchTo(t); toast(`“${nm}” created`); }
     catch(e){ toast(errMsg(e)); el.disabled = false; }
     return;
   }
   if (a === 'l_join') {
-    const m = ($('l_link').value||'').match(UUID_RE); if (!m) { toast('リンクが正しくないようです'); return; }
+    const m = ($('l_link').value||'').match(UUID_RE); if (!m) { toast('This link looks wrong'); return; }
     const t = m[0].toLowerCase(); el.disabled = true;
     try{ const st = await rpc('get_state', {p_token: t}); rememberList(t, st.household && st.household.name); switchTo(t); }
     catch(e){ toast(errMsg(e)); el.disabled = false; }
@@ -804,10 +804,10 @@ document.addEventListener('click', async ev => {
     act('set_done', {p_id:i.id, p_done:to, p_actor:me}); return;
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
-  if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `「${i.name}」を在庫に登録しました`); return; }
+  if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `“${i.name}” added to Stock`); return; }
   if (a === 'st_add') {
-    const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('名前を入れてください'); return; }
-    inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `「${n}」を在庫に登録しました`); return;
+    const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('Enter a name'); return; }
+    inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock`); return;
   }
   if (a === 'st_inc' || a === 'st_dec') {
     const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return;
@@ -815,45 +815,45 @@ document.addEventListener('click', async ev => {
     const empty = was > 0 && x.qty === 0, nm = x.name;
     await act('stock_change', {p_name:nm, p_delta:d});
     // 使い切ったら、買うものリストに自動で入れる
-    if (empty && !state.items.some(i=>!i.done && i.name===nm)) await act('add_item', {p_name:nm, p_category:CAT_OF[nm] || CAT_OF[kana(nm)] || 'other', p_qty:'', p_actor:me}, `「${nm}」がなくなったので、リストに入れました`);
+    if (empty && !state.items.some(i=>!i.done && i.name===nm)) await act('add_item', {p_name:nm, p_category:CAT_OF[nm] || CAT_OF[kana(nm)] || 'other', p_qty:'', p_actor:me}, `“${nm}” is out. Added to list`);
     return;
   }
-  if (a === 'st_buy') { const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return; await act('add_item', {p_name:x.name, p_category:CAT_OF[x.name] || CAT_OF[kana(x.name)] || 'other', p_qty:'', p_actor:me}, `「${x.name}」をリストに入れました`); return; }
-  if (a === 'st_del') { const id = el.dataset.id; if (armed !== 'sdel:'+id) { arm('sdel:'+id); return; } armed = null; await act('stock_delete', {p_id:id}, '在庫から削除しました'); return; }
+  if (a === 'st_buy') { const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return; await act('add_item', {p_name:x.name, p_category:CAT_OF[x.name] || CAT_OF[kana(x.name)] || 'other', p_qty:'', p_actor:me}, `“${x.name}” added to list`); return; }
+  if (a === 'st_del') { const id = el.dataset.id; if (armed !== 'sdel:'+id) { arm('sdel:'+id); return; } armed = null; await act('stock_delete', {p_id:id}, 'Removed from Stock'); return; }
   if (a === 'unarm') { ev.stopPropagation(); armed = null; clearTimeout(armTimer); render(); return; }
-  if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, '削除しました'); return; }
+  if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, 'Deleted'); return; }
   if (a === 'memo') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
-  if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'メモを保存しました'); el.disabled = false; if (r) closeSheet(); return; }
-  if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, '片付けました'); return; }
+  if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'Memo saved'); el.disabled = false; if (r) closeSheet(); return; }
+  if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, 'Cleared'); return; }
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
   if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
   if (a === 'a_add') { const inp = $('a_name'); const n = canon(inp.value); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
   if (a === 'e_photo') { $('e_file').click(); return; }
-  if (a === 'e_photo_del') { const nm = editName; delete photos[nm]; drawEditPhoto(); await act('delete_photo', {p_name: nm}, '写真を消しました'); return; }
+  if (a === 'e_photo_del') { const nm = editName; delete photos[nm]; drawEditPhoto(); await act('delete_photo', {p_name: nm}, 'Photo removed'); return; }
   if (a === 'e_pri') { el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===el)); return; }
   if (a === 'e_save') {
     const id = editId; const nm = $('e_name').value.trim();
-    if (!nm) { toast('品名を入れてください'); return; }
+    if (!nm) { toast('Enter a name'); return; }
     const url = $('e_url').value.trim();
-    if (url && !/^https?:\/\//i.test(url)) { toast('URL は https:// から入れてください'); return; }
+    if (url && !/^https?:\/\//i.test(url)) { toast('URL must start with https://'); return; }
     const p = Number(($('e_pri').querySelector('.on')||{dataset:{p:2}}).dataset.p);
     el.disabled = true;
-    const r = await act('update_item', {p_id:id, p_name:nm, p_category:$('e_cat').value, p_qty:'', p_note:$('e_note').value.trim().slice(0,200), p_url:url, p_priority:p}, '保存しました');
+    const r = await act('update_item', {p_id:id, p_name:nm, p_category:$('e_cat').value, p_qty:'', p_note:$('e_note').value.trim().slice(0,200), p_url:url, p_priority:p}, 'Saved');
     el.disabled = false; if (r) closeSheet(); return;
   }
   if (a === 'e_del') {
-    if (!el.classList.contains('arm')) { el.classList.add('arm'); el.textContent = 'もう一度押すと削除'; setTimeout(()=>{ if (el.isConnected) { el.classList.remove('arm'); el.textContent = '削除'; } }, 3000); return; }
-    const id = editId; closeSheet(); await act('delete_item', {p_id:id}, '削除しました'); return;
+    if (!el.classList.contains('arm')) { el.classList.add('arm'); el.textContent = 'Tap again to delete'; setTimeout(()=>{ if (el.isConnected) { el.classList.remove('arm'); el.textContent = 'Delete'; } }, 3000); return; }
+    const id = editId; closeSheet(); await act('delete_item', {p_id:id}, 'Deleted'); return;
   }
   if (a === 'send') { sendMsg(); return; }
-  if (a === 's_name') { const v = $('s_me').value.trim().slice(0,20); if (!v) { toast('呼び名を入れてください'); return; } me = v; store.set('kl_name', me); toast('保存しました'); render(); return; }
+  if (a === 's_name') { const v = $('s_me').value.trim().slice(0,20); if (!v) { toast('Enter your name'); return; } me = v; store.set('kl_name', me); toast('Saved'); render(); return; }
   if (a === 's_copy') {
     const u = inviteUrl();
-    try{ await navigator.clipboard.writeText(u); toast('コピーしました'); }
-    catch(e){ const i = $('s_link'); i.focus(); i.select(); toast('リンクを選択しました。コピーしてください'); }
+    try{ await navigator.clipboard.writeText(u); toast('Copied'); }
+    catch(e){ const i = $('s_link'); i.focus(); i.select(); toast('Link selected. Copy it'); }
     return;
   }
-  if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: '買い物リストの招待です', url: inviteUrl()}); }catch(e){} return; }
+  if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl()}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
   if (a === 's_leave') { if (armed !== 'leave') { arm('leave'); return; } armed = null; leave(); return; }
 });
