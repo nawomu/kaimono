@@ -159,14 +159,14 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
   <header>
     <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="リストを切り替える">BuyMemoZ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
     <div class="seg" id="viewseg">
-      <button data-act="view" data-v="cat">カテゴリ</button>
-      <button data-act="view" data-v="pri">優先度</button>
+      <button data-act="view" data-v="cat">Category</button>
+      <button data-act="view" data-v="pri">Priority</button>
     </div>
   </header>
   <main id="main"></main>
   <div id="composer"><div class="chips" id="cto" aria-label="書き込む相手"></div><div class="in">
     <input type="text" id="msg" placeholder="メッセージやメモを書く" maxlength="500" enterkeyhint="send">
-    <button class="btn" data-act="send">送信</button>
+    <button class="btn" data-act="send">Send</button>
   </div></div>
   <nav><div class="in">
     <button class="tab" data-act="tab" data-t="stock"><span class="ic">📦</span>Stock</button>
@@ -185,7 +185,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.40'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.41'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -303,9 +303,9 @@ function listsSheet(){
   openSheet(`<div class="sh"><b>リストを切り替える</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb">
       <div class="sec" style="margin-bottom:16px">${ls.map(l=>`<button class="lrow" data-act="l_pick" data-t="${l.t}"><span class="ck">${l.t===token?'✓':''}</span><span>${esc(l.name||'（名前なし）')}</span></button>`).join('')}</div>
-      <div class="card"><h2>新しいリストを作る</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="例：自分用、実家" autocomplete="off"><button class="btn" data-act="l_create">作る</button></div>
+      <div class="card"><h2>新しいリストを作る</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="例：自分用、実家" autocomplete="off"><button class="btn" data-act="l_create">Create</button></div>
         <p>作ったリストは、招待リンクを送った人だけが見られます。だれにも送らなければ自分だけのリストです。</p></div>
-      <div class="card"><h2>招待リンクで参加する</h2><div class="line"><input type="text" id="l_link" placeholder="届いたリンクを貼り付け" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">参加</button></div></div>
+      <div class="card"><h2>招待リンクで参加する</h2><div class="line"><input type="text" id="l_link" placeholder="届いたリンクを貼り付け" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div></div>
     </div>`);
   $('sheet').classList.add('tall');
 }
@@ -341,7 +341,7 @@ function onboard(msg){
   const nameField = `<div class="f"><label for="o_me">あなたの呼び名（例：パパ、ママ）</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
   if (token) {
     o.innerHTML = `<div class="logo"><img src="icon-180.png?v=4" alt="BuyMemoZ" width="96" height="96"></div><h1>${APP_NAME}</h1><p class="lead">家族のリストに参加します</p>
-      <div class="card"><div id="o_names"></div>${nameField}<button class="btn" data-act="o_join" style="width:100%">はじめる</button></div>
+      <div class="card"><div id="o_names"></div>${nameField}<button class="btn" data-act="o_join" style="width:100%">Start</button></div>
       <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">別のリストを使う</button></p>`;
     knownNames(token);
   } else {
@@ -350,10 +350,10 @@ function onboard(msg){
       <div class="card"><h2>新しいリストを作る</h2>
         <div class="f"><label for="o_house">リストの名前（例：あべ家）</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
         ${nameField}
-        <button class="btn" data-act="o_create" style="width:100%">作る</button></div>
+        <button class="btn" data-act="o_create" style="width:100%">Create</button></div>
       <div class="card"><h2>招待リンクで参加する</h2>
         <div class="f"><label for="o_link">家族から届いたリンクを貼り付け</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
-        <button class="btn ghost" data-act="o_paste" style="width:100%">次へ</button></div>`;
+        <button class="btn ghost" data-act="o_paste" style="width:100%">Next</button></div>`;
   }
 }
 // このリストで使われたことのある呼び名を出して、1回押すだけで始められるようにする
@@ -558,7 +558,7 @@ function render(force){
 function rowHtml(i){
   const meta = [];
   if (i.done && i.note) meta.push(esc(i.note));
-  if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">リンクを開く</a>`);
+  if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">Open link</a>`);
   if (i.done && i.done_by) meta.push(esc(i.done_by) + 'が購入');
   const memo = (i.done || !i.note) ? '' : `<br><button class="memo has" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)}のメモ">${esc(i.note)}</button>`;
   const stk = (state.stock||[]).find(x=>x.name===i.name);
@@ -574,7 +574,7 @@ function rowHtml(i){
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
   openSheet(`<div class="sh"><b>${esc(i.name)} のメモ</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
-    <div class="sb" data-id="${i.id}"><div class="line f"><input type="text" id="m_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="m_save">保存</button></div></div>`);
+    <div class="sb" data-id="${i.id}"><div class="line f"><input type="text" id="m_note" maxlength="200" value="${esc(i.note)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="m_save">Save</button></div></div>`);
   const inp = $('m_note'); inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
 }
 function secHtml(key, title, arr, extra){
@@ -598,7 +598,7 @@ function listHtml(){
   if (done.length) {
     done.sort((a,b)=> (a.done_at||'') < (b.done_at||'') ? 1 : -1);
     const arm = armed === 'clear';
-    h += secHtml('done', '買ったもの', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'片付ける'}</button>`);
+    h += secHtml('done', 'Done', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'Clear'}</button>`);
   }
   return h;
 }
@@ -611,7 +611,7 @@ function drawChatTo(){
   let h = `<button class="${chatTo==='list'?'on':''}" data-act="c_to" data-v="list">${esc((cur && cur.name) || (state.household && state.household.name) || 'リスト')}</button>`;
   h += others.slice(0,2).map(l=>`<button data-act="c_list" data-t="${l.t}">${esc(l.name||'（名前なし）')}</button>`).join('');
   if (others.length > 2) h += `<button data-act="lists" aria-label="ほかのリストを選ぶ">＋${others.length-2}</button>`;
-  h += `<button class="${chatTo==='me'?'on':''}" data-act="c_to" data-v="me">自分だけ</button>`;
+  h += `<button class="${chatTo==='me'?'on':''}" data-act="c_to" data-v="me">Only me</button>`;
   $('cto').innerHTML = h;
   $('msg').placeholder = chatTo==='me' ? '自分用のメモ（この端末だけに保存）' : 'メンバーへメッセージ';
 }
@@ -622,7 +622,7 @@ function memoHtml(){
   for (const m of ms) {
     const d = fmtDay(m.at);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
-    h += `<div class="ev msg me"><div class="bub">${esc(m.body)}</div><div class="tm">${fmtTime(m.at)} ・ <button data-act="c_mdel" data-at="${esc(m.at)}" style="text-decoration:underline;color:var(--sub);font-size:11px">消す</button></div></div>`;
+    h += `<div class="ev msg me"><div class="bub">${esc(m.body)}</div><div class="tm">${fmtTime(m.at)} ・ <button data-act="c_mdel" data-at="${esc(m.at)}" style="text-decoration:underline;color:var(--sub);font-size:11px">Remove</button></div></div>`;
   }
   return h;
 }
@@ -668,13 +668,13 @@ function stockHtml(){
   const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
                 .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
-  let h = `<div class="line f"><input type="text" id="st_name" placeholder="さがす・登録する（例：シャンプー）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">登録</button></div>`;
+  let h = `<div class="line f"><input type="text" id="st_name" placeholder="さがす・登録する（例：シャンプー）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div>`;
   if (!all.length) return h + `<div class="empty"><div class="big">📦</div><p>家にあるものと、その数を記録できます。<br>使ったら「−」、買ったら自動で増えます。</p></div>`;
-  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">見つかりません。「登録」を押すと、在庫に登録します。</p>`;
+  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">見つかりません。「Add」を押すと、在庫に登録します。</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
-      <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">なし</span>':x.qty===1?'<span class="low">あと1</span>':''}</span></span>
+      <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
       ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="削除をやめて閉じる">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
         : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}を1つ減らす"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="在庫 ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}を1つ増やす">＋</button>
            <button class="ed mm${on?' onl':''}" data-act="st_buy" data-id="${x.id}"${on?' disabled':''} aria-label="${on ? esc(x.name)+'は買うものリストに入っています' : esc(x.name)+'を買うものリストに追加'}">${on?'✓ List':'+ List'}</button><button class="ed tr" data-act="st_del" data-id="${x.id}" aria-label="${esc(x.name)}を在庫から削除">🗑</button>`}</div>`;
@@ -683,10 +683,10 @@ function stockHtml(){
 }
 function setHtml(){
   const arm = armed === 'leave';
-  return `<div class="card"><h2>あなたの呼び名</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">保存</button></div>
+  return `<div class="card"><h2>あなたの呼び名</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
       <p>買ったときやメッセージに表示されます。</p></div>
     <div class="card"><h2>家族を招待する</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
-      <div class="line"><button class="btn" data-act="s_copy" style="flex:1">リンクをコピー</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">送る</button>':''}</div>
+      <div class="line"><button class="btn" data-act="s_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">Share</button>':''}</div>
       <p>このリンクを開いた人は、だれでもリストを見て書き込めます。家族にだけ送ってください。</p></div>
     <div class="card"><h2>iPhone でアプリのように使う</h2><p style="margin-top:0">Safari でこの画面を開き、共有ボタンから「ホーム画面に追加」を選びます。追加したアイコンから開いたら、もう一度呼び名を入れてください。</p></div>
     <div class="card"><h2>アプリの更新</h2><button class="btn ghost" data-act="s_update">最新版を確認する</button>
@@ -707,7 +707,7 @@ function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').
 function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 function addSheet(){
   openSheet(`<div class="sh"><b>買うものを追加</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
-    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
   $('sheet').classList.add('tall');
   drawAdd();
@@ -752,16 +752,16 @@ function editSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
   editId = i.id; editName = i.name;
   const memo = [i.qty, i.note].filter(Boolean).join(' '); // 以前の「数量」はメモにまとめる
-  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">保存</button><button class="btn danger" data-act="e_del">削除</button><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
+  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">Save</button><button class="btn danger" data-act="e_del">Delete</button><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb">
-      <div class="f"><label for="e_name">品名</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" enterkeyhint="done" autocomplete="off"></div>
-      <div class="f"><label for="e_note">メモ</label><input type="text" id="e_note" maxlength="200" value="${esc(memo)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"></div>
+      <div class="f"><label for="e_name">Name</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" enterkeyhint="done" autocomplete="off"></div>
+      <div class="f"><label for="e_note">Memo</label><input type="text" id="e_note" maxlength="200" value="${esc(memo)}" placeholder="例：500g、2パック、銘柄など" enterkeyhint="done" autocomplete="off"></div>
       <div class="f phf"><button class="phb" id="e_phb" data-act="e_photo" aria-label="写真を付ける"></button>
-        <div><label style="margin-bottom:6px">写真（自分で撮ったものを付けられます）</label><button class="mini" data-act="e_photo" style="margin-left:0">写真を撮る・選ぶ</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">消す</button></div>
+        <div><label style="margin-bottom:6px">Photo</label><button class="mini" data-act="e_photo" style="margin-left:0">Choose</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">Remove</button></div>
         <input type="file" id="e_file" accept="image/*" hidden></div>
-      <div class="f"><label>優先度</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'高'],[2,'中'],[3,'低']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
+      <div class="f"><label>Priority</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'High'],[2,'Mid'],[3,'Low']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
-      <div class="f"><label for="e_cat">カテゴリ</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
+      <div class="f"><label for="e_cat">Category</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
     </div>`, true);
   drawEditPhoto();
   const n = $('e_note'); n.focus(); try{ n.setSelectionRange(n.value.length, n.value.length); }catch(e){}
