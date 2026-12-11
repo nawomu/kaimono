@@ -151,7 +151,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.8'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.9'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -418,8 +418,8 @@ function rowHtml(i){
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="優先 高">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${darm
-      ? `<button class="ed mm" data-act="unarm" aria-label="削除をやめて閉じる">閉じる</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除する">削除</button>`
-      : `<button class="ed mm" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">メモ</button><button class="ed" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">🗑</button>`}</div>`;
+      ? `<button class="ed mm" data-act="unarm" aria-label="削除をやめて閉じる">Close</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除する">Delete</button>`
+      : `<button class="ed mm" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">Memo</button><button class="ed" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">🗑</button>`}</div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
