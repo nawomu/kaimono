@@ -31,8 +31,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:8px}
 h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.dot.off{background:var(--warn)}
+.dot{display:none}
+.dot.off{display:inline-block;padding:3px 10px;border-radius:999px;background:#d0342c;color:#fff;font-size:13px;font-weight:700;flex:none}
 .xbtn.sm{width:30px;height:30px;font-size:13px}
 .xbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--sub);color:var(--ink);font-size:16px;line-height:1;flex:none}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;margin-top:8px}
@@ -131,7 +131,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" title="接続状態"></span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
+    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">カテゴリ</button>
       <button data-act="view" data-v="pri">優先度</button>
@@ -157,7 +157,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.14'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.15'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -403,7 +403,6 @@ function render(force){
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
   $('xbtn').classList.toggle('hide', tab === 'list');
-  $('dot').classList.toggle('hide', tab !== 'list');
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
   document.body.classList.toggle('talk', tab === 'talk');
   const m = $('main');
