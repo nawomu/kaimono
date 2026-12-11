@@ -80,7 +80,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .btn:disabled{opacity:.5}
 #back{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 #back.on{display:flex}
-#sheet{background:var(--bg);width:100%;max-width:640px;max-height:90vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 #sheet.full{height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top)}
 .sh.acts{gap:8px}
 .sh.acts .btn{padding:9px 16px}
@@ -90,7 +90,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .sh.acts .btn.save{width:auto;height:auto;flex:1;font-size:16px;color:var(--accent-ink)}
 .sh{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
 .sh b{flex:1;font-size:17px}
-.sb{padding:12px 14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.sb{flex:1;min-height:0;padding:12px 14px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .f{margin-bottom:12px}
 .f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .line{display:flex;gap:8px}
@@ -157,7 +157,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.12'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.13'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -491,8 +491,15 @@ function setHtml(){
 }
 
 /* ---------- シート ---------- */
-function openSheet(html, full){ $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); }
-function closeSheet(){ $('back').classList.remove('on'); $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); }
+// キーボードが出ても、シートを「見えている範囲」にぴったり合わせる（上端が切れないように）
+function fitSheet(){
+  const b = $('back'); if (!b.classList.contains('on')) return;
+  const vv = window.visualViewport;
+  if (vv) { b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto'; }
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
+function openSheet(html, full){ $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
+function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); }
 function addSheet(){
   openSheet(`<div class="sh"><b>買うものを追加</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
