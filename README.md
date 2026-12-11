@@ -1,4 +1,4 @@
-# かいものメモ
+# BuyMemo
 
 家族で使う買い物リストの Web アプリ。画面は `index.html` 1ファイル、データは Supabase。
 
