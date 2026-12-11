@@ -41,6 +41,7 @@ main{flex:1;padding:12px 12px 150px}
 .sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
 .sech .chev{color:var(--sub);font-size:12px;width:14px}
+.sec.flat .row:first-child{border-top:0}
 .row{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 12px;border-top:1px solid var(--line);min-height:56px}
 .row .emo{font-size:28px;width:38px;text-align:center;flex:none}
 .row .body{flex:1;min-width:0}
@@ -144,6 +145,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
+const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
   {k:'veg',   n:'果物・野菜',   e:'🥬'},
@@ -348,7 +350,7 @@ function render(force){
   $('title').textContent = (state.household && state.household.name) || APP_NAME;
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  $('viewseg').classList.toggle('hide', tab !== 'list');
+  $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
   document.body.classList.toggle('talk', tab === 'talk');
   const m = $('main');
@@ -377,15 +379,19 @@ function listHtml(){
   const ord = (a,b)=> (a.priority-b.priority) || (a.created_at < b.created_at ? -1 : 1);
   let h = '';
   if (!todo.length) h += `<div class="empty"><div class="big">🧺</div><p>買うものはありません。<br>下の「＋」から追加できます。</p></div>`;
-  if (view === 'cat') {
-    for (const c of CATS) { const a = todo.filter(i=>catOf(i)===c.k).sort(ord); if (a.length) h += secHtml('c:'+c.k, c.e+' '+esc(c.n), a); }
+  if (!GROUPED) {
+    const ci = k => CATS.findIndex(c=>c.k===k);
+    const a = todo.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
+    if (a.length) h += `<div class="sec flat">${a.map(rowHtml).join('')}</div>`;
+  } else if (view === 'cat') {
+    for (const c of CATS) { const a = todo.filter(i=>catOf(i)===c.k).sort(ord); if (a.length) h += secHtml('c:'+c.k, esc(c.n), a); }
   } else {
     for (const [p,l] of [[1,'🔴 優先 高'],[2,'🟡 優先 中'],[3,'⚪ 優先 低']]) { const a = todo.filter(i=>i.priority===p).sort((a,b)=>a.created_at<b.created_at?-1:1); if (a.length) h += secHtml('p:'+p, l, a); }
   }
   if (done.length) {
     done.sort((a,b)=> (a.done_at||'') < (b.done_at||'') ? 1 : -1);
     const arm = armed === 'clear';
-    h += secHtml('done', '✅ 買ったもの', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'片付ける'}</button>`);
+    h += secHtml('done', '買ったもの', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'もう一度押すと消します':'片付ける'}</button>`);
   }
   return h;
 }
