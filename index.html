@@ -21,12 +21,11 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-html{scrollbar-gutter:stable}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Segoe UI",sans-serif;font-size:16px;line-height:1.4}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-#app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid var(--line)}
+#app{max-width:640px;margin:0 auto;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+header{flex:none;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:8px}
 h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:none}
@@ -36,7 +35,7 @@ h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overfl
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;margin-top:8px}
 .seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
-main{flex:1;padding:12px 12px 230px}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding:12px 12px 230px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
@@ -185,7 +184,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.43'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.44'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -546,7 +545,7 @@ function render(force){
   document.body.classList.toggle('talk', tab === 'talk');
   const m = $('main');
   if (tab === 'list') m.innerHTML = listHtml();
-  else if (tab === 'talk' || tab === 'hist') { const n = state.events.length + (chatTo==='me' ? 1000 + getMemos().length : 0); m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) window.scrollTo(0, document.body.scrollHeight); render._n = n; }
+  else if (tab === 'talk' || tab === 'hist') { const n = state.events.length + (chatTo==='me' ? 1000 + getMemos().length : 0); m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) m.scrollTop = m.scrollHeight; render._n = n; }
   else if (tab === 'stock') {
     const inp = $('st_name'), keep = inp ? inp.value : '', had = inp && document.activeElement === inp;
     m.innerHTML = stockHtml();
@@ -774,7 +773,7 @@ document.addEventListener('click', async ev => {
   const a = el.dataset.act;
   if (a === 'link') return;
   if (a.startsWith('o_')) { onbAct(a, el); return; }
-  if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk' && tab !== 'hist') window.scrollTo(0,0); else refresh(); return; }
+  if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk' && tab !== 'hist') $('main').scrollTop = 0; else refresh(); return; }
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
   if (a === 'add') { addSheet(); return; }
