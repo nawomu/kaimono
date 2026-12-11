@@ -177,7 +177,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.31'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.32'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -230,6 +230,21 @@ for (const k in CATALOG) for (const [e,n] of CATALOG[k]) {
   EMO[n]=e; CAT_OF[n]=k;
   for (const alt of [YOMI[n], kana(n)]) if (alt && !EMO[alt]) { EMO[alt]=e; CAT_OF[alt]=k; }
 }
+// 表記ゆれをそろえる：ひらがな・カタカナ・漢字・別名のどれで入れても、同じ品物として扱う
+const ALIAS = {
+  '人参':'にんじん','キャロット':'にんじん','玉葱':'玉ねぎ','オニオン':'玉ねぎ','葱':'ねぎ','長ねぎ':'ねぎ','胡瓜':'きゅうり','茄子':'なす','南瓜':'かぼちゃ','パンプキン':'かぼちゃ',
+  'じゃが芋':'じゃがいも','馬鈴薯':'じゃがいも','ポテト':'じゃがいも','薩摩芋':'さつまいも','苺':'いちご','ストロベリー':'いちご','林檎':'りんご','アップル':'りんご','蜜柑':'みかん','檸檬':'レモン','葡萄':'ぶどう','グレープ':'ぶどう',
+  '生姜':'しょうが','ジンジャー':'しょうが','大蒜':'にんにく','ガーリック':'にんにく','牛蒡':'ごぼう','蓮根':'れんこん','椎茸':'しいたけ','舞茸':'まいたけ','榎':'えのき','えのきだけ':'えのき','えのき茸':'えのき','占地':'しめじ','紫蘇':'大葉','しそ':'大葉',
+  'ミルク':'牛乳','玉子':'卵','エッグ':'卵','醤油':'しょうゆ','味噌':'みそ','味醂':'みりん','お酢':'酢','ビネガー':'酢','胡椒':'こしょう','ペッパー':'こしょう','蜂蜜':'はちみつ','ハニー':'はちみつ','海苔':'のり','鰹節':'かつお節','胡麻':'ごま','珈琲':'コーヒー',
+  'サーモン':'鮭','しゃけ':'鮭','鯖':'さば','鯵':'あじ','秋刀魚':'さんま','鰤':'ぶり','鱈':'たら','海老':'えび','シュリンプ':'えび','烏賊':'いか','蛸':'たこ','浅蜊':'あさり',
+  '豚バラ肉':'豚バラ','豚ばら':'豚バラ','豚こま肉':'豚こま','豚ロース肉':'豚ロース','豚ミンチ':'豚ひき肉','鶏もも肉':'鶏もも','鶏むね肉':'鶏むね','鶏胸肉':'鶏むね','鶏ささみ':'ささみ','鶏ミンチ':'鶏ひき肉','合挽き肉':'合いびき肉','合い挽き肉':'合いびき肉','合挽肉':'合いびき肉','ソーセージ':'ウインナー','ウィンナー':'ウインナー',
+  '米':'お米','こめ':'お米','ライス':'お米','スパゲッティ':'パスタ','スパゲティ':'パスタ','饂飩':'うどん','蕎麦':'そば','餅':'もち','お餅':'もち',
+  'トイペ':'トイレットペーパー','ティッシュペーパー':'ティッシュ','ごみ袋':'ゴミ袋','絆創膏':'ばんそうこう','乾電池':'電池','歯磨き粉':'歯みがき粉','コンディショナー':'リンス','サランラップ':'ラップ','ミネラルウォーター':'水','お水':'水','緑茶':'お茶'
+};
+const CANON = {};
+for (const k in CATALOG) for (const [e,n] of CATALOG[k]) { CANON[kana(n)] = n; if (YOMI[n]) CANON[YOMI[n]] = n; }
+for (const a in ALIAS) if (!CANON[kana(a)]) CANON[kana(a)] = ALIAS[a];
+const canon = name => { const n = String(name||'').trim(); return CANON[kana(n)] || n; };
 const CAT_MAP = Object.fromEntries(CATS.map(c=>[c.k,c]));
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
@@ -652,7 +667,7 @@ function drawAdd(){
     const push = (e,n,k) => {
       if (seen.has(n)) return;
       const a = kana(n), b = YOMI[n] || '';
-      const r = (a.startsWith(q) || b.startsWith(q)) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
+      const r = (a.startsWith(q) || b.startsWith(q) || CANON[q] === n) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
       if (r < 0) return; seen.add(n); hits.push([r,e,n,k]);
     };
     for (const i of state.items) push(emoOf(i), i.name, catOf(i));
@@ -730,7 +745,7 @@ document.addEventListener('click', async ev => {
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `「${i.name}」を在庫に登録しました`); return; }
   if (a === 'st_add') {
-    const inp = $('st_name'); const n = inp.value.trim(); if (!n) { toast('名前を入れてください'); return; }
+    const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('名前を入れてください'); return; }
     inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `「${n}」を在庫に登録しました`); return;
   }
   if (a === 'st_inc' || a === 'st_dec') {
@@ -751,7 +766,7 @@ document.addEventListener('click', async ev => {
   if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, '片付けました'); return; }
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
   if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
-  if (a === 'a_add') { const inp = $('a_name'); const n = inp.value.trim(); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
+  if (a === 'a_add') { const inp = $('a_name'); const n = canon(inp.value); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
   if (a === 'e_pri') { el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===el)); return; }
   if (a === 'e_save') {
     const id = editId; const nm = $('e_name').value.trim();
