@@ -57,7 +57,7 @@ main{flex:1;padding:12px 12px 230px}
 .row .pri{color:var(--hi);font-weight:700;margin-right:4px}
 .row .ed{flex:none;width:38px;height:40px;border-radius:10px;color:var(--sub);font-size:17px}
 .row .ed.mm{width:auto;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);background:var(--bg)}
-.row .ed.mo{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;line-height:1.08;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.row .ed.mo{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .row .ed.tr{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,138,128,.6);background:var(--bg);font-size:22px;line-height:1;margin:0 4px 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .row .ed.arm{width:auto;height:30px;padding:0 14px;margin:0 6px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700}
 .row.srow{cursor:default;gap:6px}
@@ -185,7 +185,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.39'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.40'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -569,7 +569,7 @@ function rowHtml(i){
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${darm
       ? `<button class="xbtn sm" data-act="unarm" aria-label="削除をやめて閉じる">✕</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除する">Delete</button>`
-      : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}を在庫に登録">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">メ<br>モ</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">🗑</button>`}</div>`;
+      : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}を在庫に登録">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}のメモと編集">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}を削除">🗑</button>`}</div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
