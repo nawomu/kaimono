@@ -63,7 +63,8 @@ main{flex:1;padding:12px 12px 180px}
 .row .stp:disabled{opacity:.35}
 .row .sq{flex:none;min-width:22px;text-align:center;font-size:18px;font-weight:700}
 .row.zero .sq{color:var(--warn)}
-.row .ed.mm.onl{opacity:.5}
+.row .ed.mm.onl{opacity:.55;border-style:dashed}
+.row.srow .ed.mm:not(.onl){border-color:var(--accent);color:var(--accent)}
 .row.done .nm{text-decoration:line-through;color:var(--sub)}
 .row.done .emo{opacity:.45}
 .mini{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);margin-left:auto}
@@ -173,7 +174,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.28'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.29'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -575,7 +576,7 @@ function stockHtml(){
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">なし</span>':x.qty===1?'<span class="low">あと1</span>':''}</span></span>
       ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="削除をやめて閉じる">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
         : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}を1つ減らす"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="在庫 ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}を1つ増やす">＋</button>
-           <button class="ed mm${on?' onl':''}" data-act="st_buy" data-id="${x.id}"${on?' disabled':''}>${on?'Listed':'Buy'}</button><button class="ed" data-act="st_del" data-id="${x.id}" aria-label="${esc(x.name)}を在庫から削除">🗑</button>`}</div>`;
+           <button class="ed mm${on?' onl':''}" data-act="st_buy" data-id="${x.id}"${on?' disabled':''} aria-label="${on ? esc(x.name)+'は買うものリストに入っています' : esc(x.name)+'を買うものリストに追加'}">${on?'✓ List':'+ List'}</button><button class="ed" data-act="st_del" data-id="${x.id}" aria-label="${esc(x.name)}を在庫から削除">🗑</button>`}</div>`;
   }).join('') + `</div>`;
   return h;
 }
