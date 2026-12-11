@@ -184,7 +184,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.37'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.38'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -660,10 +660,15 @@ function chatHtml(){
   return h;
 }
 function stockHtml(){
-  const st = state.stock || [];
+  const q = kana(($('st_name') || {}).value || '');
+  const all = state.stock || [];
+  const rank = x => x.qty === 0 ? 0 : x.qty === 1 ? 1 : 2;
+  const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
+                .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
-  let h = `<div class="line f"><input type="text" id="st_name" placeholder="家にあるものを登録（例：シャンプー）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">登録</button></div>`;
-  if (!st.length) return h + `<div class="empty"><div class="big">📦</div><p>家にあるものと、その数を記録できます。<br>使ったら「−」、買ったら自動で増えます。</p></div>`;
+  let h = `<div class="line f"><input type="text" id="st_name" placeholder="さがす・登録する（例：シャンプー）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">登録</button></div>`;
+  if (!all.length) return h + `<div class="empty"><div class="big">📦</div><p>家にあるものと、その数を記録できます。<br>使ったら「−」、買ったら自動で増えます。</p></div>`;
+  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">見つかりません。「登録」を押すと、在庫に登録します。</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
@@ -857,7 +862,7 @@ async function sendMsg(){
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
-document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); });
+document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') render(true); });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
   if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
