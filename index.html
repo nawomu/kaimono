@@ -119,10 +119,11 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .tile.on{border-color:var(--accent);background:var(--soft)}
 .tile.on::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--accent);font-weight:700}
 .day{text-align:center;color:var(--sub);font-size:12px;margin:14px 0 8px}
-.ev{margin-bottom:10px}
+.ev{margin-bottom:8px}
 .ev.buy{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ev.buy .who{background:var(--soft);padding:6px 12px;font-size:14px;font-weight:600}
-.ev.buy .its{padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.ev.buy .who{background:var(--soft);padding:5px 12px;font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.ev.buy .who .wt{margin-left:auto;font-size:11px;font-weight:400;color:var(--sub)}
+.ev.buy .its{padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px}
 .ev.buy .its span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px}
 .ev.msg{display:flex;flex-direction:column;align-items:flex-start}
 .ev.msg.me{align-items:flex-end}
@@ -182,7 +183,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.35'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.36'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -639,7 +640,8 @@ function histHtml(){
   for (const g of groups) {
     const d = fmtDay(g.first);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
-    h += `<div class="ev buy"><div class="who">${esc(g.actor||'だれか')}が購入しました</div><div class="its">${g.items.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="tm" style="padding:0 8px 6px">${fmtTime(g.last)}</div></div>`;
+    const cnt = new Map(); for (const x of g.items) cnt.set(x, (cnt.get(x)||0) + 1);
+    h += `<div class="ev buy"><div class="who"><span>${esc(g.actor||'だれか')}が購入しました</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
   }
   return h;
 }
