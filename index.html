@@ -81,6 +81,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 #back{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 #back.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.tall{height:88%}
 #sheet.full{height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top)}
 .sh.acts{gap:8px}
 .sh.acts .btn{padding:9px 16px}
@@ -115,6 +116,10 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .ev.msg .bub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:85%;white-space:pre-wrap;word-break:break-word}
 .ev.msg.me .bub{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .ev .tm{font-size:11px;color:var(--sub);margin:2px 6px 0;text-align:right}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;font-size:17px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow .ck{width:20px;color:var(--accent);font-weight:700}
+#title{cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px}
 .card p{font-size:13px;color:var(--sub);margin:8px 0 0}
@@ -131,7 +136,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title">かいものメモ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
+    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="リストを切り替える">かいものメモ</h1><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="閉じてリストに戻る">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">カテゴリ</button>
       <button data-act="view" data-v="pri">優先度</button>
@@ -157,7 +162,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.15'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.16'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -177,7 +182,7 @@ const CATALOG = {
        ['🥬','キャベツ'],['🥬','レタス'],['🥬','白菜'],['🥬','ほうれん草'],['🥬','小松菜'],['🌿','ニラ'],['🌱','ねぎ'],['🧅','玉ねぎ'],
        ['🥕','にんじん'],['🥔','じゃがいも'],['🍠','さつまいも'],['🥒','きゅうり'],['🍅','トマト'],['🍅','ミニトマト'],['🍆','なす'],['🫑','ピーマン'],
        ['🥦','ブロッコリー'],['🎃','かぼちゃ'],['🌽','とうもろこし'],['🌱','もやし'],['🍄','しめじ'],['🍄','えのき'],['🍄','しいたけ'],['🍄','まいたけ'],
-       ['🥢','大根'],['🥢','ごぼう'],['🥢','れんこん'],['🫚','しょうが'],['🧄','にんにく'],['🌿','大葉'],['🫘','枝豆'],['🫛','いんげん']],
+       ['🥬','大根'],['🥬','ごぼう'],['🥬','れんこん'],['🫚','しょうが'],['🧄','にんにく'],['🌿','大葉'],['🫘','枝豆'],['🫛','いんげん']],
   meat:[['🥓','豚バラ'],['🥩','豚こま'],['🥩','豚ロース'],['🥩','豚ひき肉'],['🍗','鶏もも'],['🍗','鶏むね'],['🍗','ささみ'],['🍗','手羽先'],
         ['🥩','鶏ひき肉'],['🥩','合いびき肉'],['🥩','牛こま'],['🥩','牛ステーキ'],['🌭','ウインナー'],['🥓','ベーコン'],['🍖','ハム'],
         ['🐟','鮭'],['🐟','さば'],['🐟','あじ'],['🐟','さんま'],['🐟','ぶり'],['🐟','たら'],['🍣','刺身'],['🦐','えび'],['🦑','いか'],['🐙','たこ'],['🐚','あさり'],['🐟','しらす']],
@@ -241,12 +246,40 @@ async function rpc(fn, args){
   return data;
 }
 
+/* ---------- 複数リスト（この端末で使うリストの一覧） ---------- */
+function getLists(){ try{ const a = JSON.parse(store.get('kl_lists') || '[]'); return Array.isArray(a) ? a.filter(x=>x && UUID_RE.test(x.t||'')) : []; }catch(e){ return []; } }
+function saveLists(a){ store.set('kl_lists', JSON.stringify(a)); }
+function rememberList(t, name){
+  const a = getLists(); const x = a.find(l=>l.t===t);
+  if (x) { if (name && x.name !== name) { x.name = name; saveLists(a); } }
+  else { a.push({t:t, name:name||''}); saveLists(a); }
+}
+function forgetList(t){ saveLists(getLists().filter(l=>l.t!==t)); }
+function switchTo(t){
+  token = t; tab = 'list'; armed = null; collapsed = new Set();
+  closeSheet(); start();
+}
+function listsSheet(){
+  const ls = getLists();
+  openSheet(`<div class="sh"><b>リストを切り替える</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
+    <div class="sb">
+      <div class="sec" style="margin-bottom:16px">${ls.map(l=>`<button class="lrow" data-act="l_pick" data-t="${l.t}"><span class="ck">${l.t===token?'✓':''}</span><span>${esc(l.name||'（名前なし）')}</span></button>`).join('')}</div>
+      <div class="card"><h2>新しいリストを作る</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="例：自分用、実家" autocomplete="off"><button class="btn" data-act="l_create">作る</button></div>
+        <p>作ったリストは、招待リンクを送った人だけが見られます。だれにも送らなければ自分だけのリストです。</p></div>
+      <div class="card"><h2>招待リンクで参加する</h2><div class="line"><input type="text" id="l_link" placeholder="届いたリンクを貼り付け" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">参加</button></div></div>
+    </div>`);
+  $('sheet').classList.add('tall');
+}
+
 /* ---------- 起動 ---------- */
 function readToken(){
   const m = (new URLSearchParams(location.search).get('t') || '').match(UUID_RE);
-  if (m) return m[0].toLowerCase();
-  const s = (store.get('kl_token') || '').match(UUID_RE);
-  return s ? s[0].toLowerCase() : null;
+  const u = m ? m[0].toLowerCase() : null;
+  const sm = (store.get('kl_token') || '').match(UUID_RE);
+  const sv = sm ? sm[0].toLowerCase() : null;
+  const known = new Set(getLists().map(l=>l.t));
+  if (u && sv && known.has(u) && known.has(sv)) return sv; // どちらも登録済みなら、最後に使った方
+  return u || sv;
 }
 function putTokenInUrl(){
   const u = new URL(location.href);
@@ -310,8 +343,9 @@ async function onbAct(a, btn){
 }
 
 function start(){
-  store.set('kl_token', token); putTokenInUrl();
+  store.set('kl_token', token); putTokenInUrl(); rememberList(token, '');
   $('onb').classList.add('hide'); $('app').classList.remove('hide');
+  state = {household:{name:''}, items:[], events:[]};
   try{ const c = JSON.parse(store.get('kl_cache_'+token) || 'null'); if (c && c.items) { state = c; } }catch(e){}
   lastJson = ''; render();
   refresh(); checkUpdate();
@@ -358,8 +392,10 @@ function refresh(){
   if (inflight) { again = true; return inflight; }
   inflight = (async()=>{
     try{
-      const s = await rpc('get_state', {p_token: token});
-      state = s; store.set('kl_cache_'+token, JSON.stringify(s));
+      const tk = token;
+      const s = await rpc('get_state', {p_token: tk});
+      if (tk !== token) return; // 切り替え中に届いた古い結果は捨てる
+      state = s; store.set('kl_cache_'+tk, JSON.stringify(s)); rememberList(tk, s.household && s.household.name);
       $('dot').classList.remove('off'); render();
     }catch(e){
       if (String(e.message||'').includes('invalid_token')) { leave('このリストは見つかりませんでした。'); return; }
@@ -382,7 +418,9 @@ async function act(fn, args, okMsg){
 function leave(msg){
   clearInterval(timer);
   try{ if (chan) sb.removeChannel(chan); }catch(e){} chan = null;
-  if (token) store.del('kl_cache_'+token);
+  if (token) { store.del('kl_cache_'+token); forgetList(token); }
+  const rest = getLists();
+  if (rest.length) { if (msg) toast(msg); switchTo(rest[0].t); return; }
   token = null; store.del('kl_token'); putTokenInUrl();
   state = {household:{name:''}, items:[], events:[]};
   closeSheet(); onboard(msg);
@@ -398,7 +436,7 @@ function render(force){
   const j = JSON.stringify(state) + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'');
   if (!force && j === lastJson) return;
   lastJson = j;
-  $('title').textContent = (state.household && state.household.name) || APP_NAME;
+  $('title').textContent = ((state.household && state.household.name) || APP_NAME) + ' ▾';
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
@@ -497,12 +535,13 @@ function fitSheet(){
   if (vv) { b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto'; }
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
-function openSheet(html, full){ $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
-function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); }
+function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
+function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 function addSheet(){
   openSheet(`<div class="sh"><b>買うものを追加</b><button class="xbtn" data-act="close" aria-label="閉じる">✕</button></div>
     <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="品名を入力（ひらがなでも候補が出ます）" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">追加</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
+  $('sheet').classList.add('tall');
   drawAdd();
   $('a_name').focus();
 }
@@ -567,6 +606,22 @@ document.addEventListener('click', async ev => {
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
   if (a === 'add') { addSheet(); return; }
+  if (a === 'lists') { listsSheet(); return; }
+  if (a === 'l_pick') { const t = el.dataset.t; if (t === token) { closeSheet(); return; } switchTo(t); return; }
+  if (a === 'l_create') {
+    const nm = ($('l_new').value||'').trim(); if (!nm) { toast('リストの名前を入れてください'); return; }
+    el.disabled = true;
+    try{ const t = await rpc('create_household', {p_name: nm}); rememberList(t, nm); switchTo(t); toast(`「${nm}」を作りました`); }
+    catch(e){ toast(errMsg(e)); el.disabled = false; }
+    return;
+  }
+  if (a === 'l_join') {
+    const m = ($('l_link').value||'').match(UUID_RE); if (!m) { toast('リンクが正しくないようです'); return; }
+    const t = m[0].toLowerCase(); el.disabled = true;
+    try{ const st = await rpc('get_state', {p_token: t}); rememberList(t, st.household && st.household.name); switchTo(t); }
+    catch(e){ toast(errMsg(e)); el.disabled = false; }
+    return;
+  }
   if (a === 'close') { closeSheet(); return; }
   if (a === 'toggle') {
     const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return;
