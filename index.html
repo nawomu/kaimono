@@ -187,7 +187,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.47'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.48'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -351,16 +351,29 @@ function onboard(msg){
   } else {
     o.innerHTML = `<div class="logo">${LOGO_SVG}</div><h1>${APP_NAME}</h1><p class="lead">One shopping list for the whole family</p>
       ${msg ? `<div class="card" style="border-color:var(--warn)">${esc(msg)}</div>` : ''}
+      <div class="card"><h2>Already have a list?</h2>
+        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">On a device that has your list, open Settings and tap “Copy link”. Paste it here.</p>
+        <div class="f"><label for="o_link">Paste the invite link</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
+        <button class="btn" data-act="o_paste" style="width:100%">Open my list</button></div>
       <div class="card"><h2>New list</h2>
+        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">First time? Start a new list.</p>
         <div class="f"><label for="o_house">List name (e.g. Home)</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
         ${nameField}
-        <button class="btn" data-act="o_create" style="width:100%">Create</button></div>
-      <div class="card"><h2>Join with a link</h2>
-        <div class="f"><label for="o_link">Paste the invite link</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
-        <button class="btn ghost" data-act="o_paste" style="width:100%">Next</button></div>`;
+        <button class="btn ghost" data-act="o_create" style="width:100%">Create</button></div>`;
   }
 }
 // このリストで使われたことのある呼び名を出して、1回押すだけで始められるようにする
+// このリストで追加・購入・書き込みをした呼び名（アカウントがないので、履歴に出てくる名前＝メンバー）
+function memberNames(){
+  const cnt = {};
+  for (const e of (state.events||[])) if (e.actor) cnt[e.actor] = (cnt[e.actor]||0) + 1;
+  for (const i of (state.items||[])) for (const n of [i.added_by, i.done_by]) if (n) cnt[n] = (cnt[n]||0) + 1;
+  if (me && !cnt[me]) cnt[me] = 0;
+  return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12);
+}
+function membersHtml(){
+  return memberNames().map(n=>`<button disabled style="opacity:1;cursor:default">${esc(n)}${n===me?' (you)':''}</button>`).join('') || '<span style="color:var(--sub)">—</span>';
+}
 async function knownNames(t){
   try{
     const st = await rpc('get_state', {p_token: t});
@@ -689,6 +702,7 @@ function setHtml(){
   const arm = armed === 'leave';
   return `<div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
       <p>Shown on purchases and messages.</p></div>
+    <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something on this list.</p></div>
     <div class="card"><h2>Invite family</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
       <div class="line"><button class="btn" data-act="s_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">Share</button>':''}</div>
       <p>Anyone with this link can read and edit the list. Send it to family only.</p></div>
