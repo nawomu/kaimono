@@ -35,7 +35,7 @@ h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overfl
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;margin-top:8px}
 .seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
-main{flex:1;padding:12px 12px 180px}
+main{flex:1;padding:12px 12px 230px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
@@ -79,6 +79,8 @@ nav button.tab.on{color:var(--accent);font-weight:700}
 nav button.add{flex:none;width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:32px;line-height:1;margin:-22px 4px 0;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #composer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;display:none}
 #composer .in{max-width:616px;margin:0 auto;display:flex;gap:8px}
+#composer .chips{max-width:616px;margin:0 auto;padding:0 0 8px}
+#composer .chips button{padding:5px 12px;font-size:13px}
 input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
 .btn{padding:11px 16px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;white-space:nowrap}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
@@ -154,7 +156,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
     </div>
   </header>
   <main id="main"></main>
-  <div id="composer"><div class="in">
+  <div id="composer"><div class="chips" id="cto" aria-label="書き込む相手"></div><div class="in">
     <input type="text" id="msg" placeholder="メッセージやメモを書く" maxlength="500" enterkeyhint="send">
     <button class="btn" data-act="send">送信</button>
   </div></div>
@@ -175,7 +177,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-11.30'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.31'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -268,8 +270,8 @@ function rememberList(t, name){
   else { a.push({t:t, name:name||''}); saveLists(a); }
 }
 function forgetList(t){ saveLists(getLists().filter(l=>l.t!==t)); }
-function switchTo(t){
-  token = t; tab = 'list'; armed = null; collapsed = new Set();
+function switchTo(t, keepTab){
+  token = t; tab = keepTab || 'list'; armed = null; collapsed = new Set();
   closeSheet(); start();
 }
 function listsSheet(){
@@ -466,7 +468,7 @@ const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', mi
 const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
 
 function render(force){
-  const j = JSON.stringify(state) + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'');
+  const j = JSON.stringify(state) + '|' + chatTo + '|' + (tab==='talk' ? store.get('kl_memos') + store.get('kl_lists') : '') + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'');
   if (!force && j === lastJson) return;
   lastJson = j;
   $('title').textContent = ((state.household && state.household.name) || APP_NAME) + ' ▾';
@@ -475,10 +477,11 @@ function render(force){
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
   $('xbtn').classList.toggle('hide', tab === 'list');
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
+  if (tab === 'talk') drawChatTo();
   document.body.classList.toggle('talk', tab === 'talk');
   const m = $('main');
   if (tab === 'list') m.innerHTML = listHtml();
-  else if (tab === 'talk' || tab === 'hist') { const n = state.events.length; m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) window.scrollTo(0, document.body.scrollHeight); render._n = n; }
+  else if (tab === 'talk' || tab === 'hist') { const n = state.events.length + (chatTo==='me' ? 1000 + getMemos().length : 0); m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) window.scrollTo(0, document.body.scrollHeight); render._n = n; }
   else if (tab === 'stock') {
     const inp = $('st_name'), keep = inp ? inp.value : '', had = inp && document.activeElement === inp;
     m.innerHTML = stockHtml();
@@ -533,6 +536,30 @@ function listHtml(){
   }
   return h;
 }
+// Chat の書き込み先：今のリストのメンバー / 自分だけ（この端末に保存するメモ）
+let chatTo = 'list';
+function getMemos(){ try{ const a = JSON.parse(store.get('kl_memos') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function drawChatTo(){
+  const ls = getLists(); const cur = ls.find(l=>l.t===token);
+  const others = ls.filter(l=>l.t!==token);
+  let h = `<button class="${chatTo==='list'?'on':''}" data-act="c_to" data-v="list">${esc((cur && cur.name) || (state.household && state.household.name) || 'リスト')}</button>`;
+  h += others.slice(0,2).map(l=>`<button data-act="c_list" data-t="${l.t}">${esc(l.name||'（名前なし）')}</button>`).join('');
+  if (others.length > 2) h += `<button data-act="lists" aria-label="ほかのリストを選ぶ">＋${others.length-2}</button>`;
+  h += `<button class="${chatTo==='me'?'on':''}" data-act="c_to" data-v="me">自分だけ</button>`;
+  $('cto').innerHTML = h;
+  $('msg').placeholder = chatTo==='me' ? '自分用のメモ（この端末だけに保存）' : 'メンバーへメッセージ';
+}
+function memoHtml(){
+  const ms = getMemos();
+  if (!ms.length) return `<div class="empty"><div class="big">📝</div><p>自分だけのメモです。ほかのメンバーには見えません。<br>この端末の中だけに保存されます。</p></div>`;
+  let h = '', day = '';
+  for (const m of ms) {
+    const d = fmtDay(m.at);
+    if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
+    h += `<div class="ev msg me"><div class="bub">${esc(m.body)}</div><div class="tm">${fmtTime(m.at)} ・ <button data-act="c_mdel" data-at="${esc(m.at)}" style="text-decoration:underline;color:var(--sub);font-size:11px">消す</button></div></div>`;
+  }
+  return h;
+}
 function evGroups(kind){
   const groups = [];
   for (const e of state.events) {
@@ -555,6 +582,7 @@ function histHtml(){
   return h;
 }
 function chatHtml(){
+  if (chatTo === 'me') return memoHtml();
   const groups = evGroups('message');
   if (!groups.length) return `<div class="empty"><div class="big">💬</div><p>メンバーへのメッセージや、自分用のメモを下の欄から書けます。</p></div>`;
   let h = '', day = '';
@@ -675,6 +703,9 @@ document.addEventListener('click', async ev => {
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
   if (a === 'add') { addSheet(); return; }
   if (a === 'lists') { listsSheet(); return; }
+  if (a === 'c_to') { chatTo = el.dataset.v; render(); $('msg').focus(); return; }
+  if (a === 'c_list') { chatTo = 'list'; switchTo(el.dataset.t, 'talk'); return; }
+  if (a === 'c_mdel') { store.set('kl_memos', JSON.stringify(getMemos().filter(m=>m.at!==el.dataset.at))); render(); return; }
   if (a === 'l_pick') { const t = el.dataset.t; if (t === token) { closeSheet(); return; } switchTo(t); return; }
   if (a === 'l_create') {
     const nm = ($('l_new').value||'').trim(); if (!nm) { toast('リストの名前を入れてください'); return; }
@@ -751,6 +782,7 @@ document.addEventListener('click', async ev => {
 async function sendMsg(){
   const i = $('msg'); const v = i.value.trim(); if (!v) return;
   i.value = '';
+  if (chatTo === 'me') { const a = getMemos(); a.push({body:v.slice(0,500), at:new Date().toISOString()}); store.set('kl_memos', JSON.stringify(a.slice(-200))); render(); return; }
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
