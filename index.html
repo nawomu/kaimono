@@ -143,10 +143,9 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
     <button class="btn" data-act="send">送信</button>
   </div></div>
   <nav><div class="in">
-    <button class="tab" data-act="tab" data-t="list"><span class="ic">📝</span>リスト</button>
+    <button class="tab" data-act="tab" data-t="set"><span class="ic">⚙️</span>Settings</button>
     <button class="add" data-act="add" aria-label="買うものを追加">＋</button>
     <button class="tab" data-act="tab" data-t="talk"><span class="ic">🕘</span>History</button>
-    <button class="tab" data-act="tab" data-t="set"><span class="ic">⚙️</span>設定</button>
   </div></nav>
 </div>
 <div id="back"><div id="sheet"></div></div>
@@ -158,7 +157,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'かいものメモ';
-const BUILD = '2026-12-11.11'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-11.12'; // 更新のたびに変える（自動更新の判定に使う）
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
 
 const CATS = [
@@ -558,7 +557,7 @@ document.addEventListener('click', async ev => {
   const a = el.dataset.act;
   if (a === 'link') return;
   if (a.startsWith('o_')) { onbAct(a, el); return; }
-  if (a === 'tab') { tab = el.dataset.t; armed = null; render(); if (tab !== 'talk') window.scrollTo(0,0); if (tab === 'talk') refresh(); return; }
+  if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk') window.scrollTo(0,0); if (tab === 'talk') refresh(); return; }
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
   if (a === 'add') { addSheet(); return; }
