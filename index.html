@@ -334,6 +334,11 @@ input[type=text]:focus{padding-right:42px}
 @keyframes m-rock{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 @keyframes m-puff{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.96}60%{opacity:.9;transform:translate(calc(var(--x)*.85),calc(var(--y)*.85)) scale(calc(var(--s)*.9))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) - 10px)) scale(var(--s))}}
 @keyframes wspin{to{transform:rotate(360deg)}}
+#party{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#party i{position:absolute;margin:-5px 0 0 -5px;opacity:0;animation:pt-fly 1.4s cubic-bezier(.12,.75,.3,1) forwards}
+#party b{position:absolute;margin:-30px 0 0 -30px;width:60px;font-size:50px;line-height:60px;text-align:center;font-weight:400;opacity:0;animation:pt-pop .9s ease-out forwards}
+@keyframes pt-fly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.4)}45%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) * .6)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx) * 1.12),calc(var(--dy) + 150px)) rotate(var(--r)) scale(.9)}}
+@keyframes pt-pop{0%{opacity:0;transform:translateY(0) scale(.3)}25%{opacity:1;transform:translateY(-70px) scale(1.5) rotate(-12deg)}60%{opacity:1;transform:translateY(-84px) scale(1.3) rotate(8deg)}100%{opacity:0;transform:translateY(-100px) scale(1.2)}}
 .sbox{text-align:center;margin:30px 0 0}
 .sbox button{position:relative;background:transparent;border:0;padding:8px 14px;line-height:1}
 .sbox .bx{display:inline-block;font-size:58px;line-height:1;opacity:.92;transform-origin:50% 88%;animation:b-rattle 5s ease-in-out infinite}
@@ -404,7 +409,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.109'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.110'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -1049,6 +1054,20 @@ function mascotHtml(){
   return `<div class="mascot"><button data-act="m_tap" aria-label="BuyMemoZ cart">${LOGO_SVG}</button></div>`;
 }
 function listHtml(){ return listBody() + mascotHtml(); }
+// Bought を押したときのクラッカー：紙ふぶきが押した所からはじけて、ひらひら落ちる（1.6秒で消える。操作のじゃまはしない）
+function party(x, y){
+  const old = $('party'); if (old) old.remove();
+  const box = document.createElement('div'); box.id = 'party'; box.setAttribute('aria-hidden', 'true');
+  const cols = ['#ff5a4f','#ffb300','#ffe14d','#35c48d','#3aa0ff','#b06cff','#ff7ab8','#ffffff'], bits = [];
+  for (let n = 0; n < 46; n++) {
+    const ang = -Math.PI * (0.08 + 0.84 * Math.random()), d = 90 + Math.random() * 230;     // 上の半円へ飛ぶ
+    const dx = Math.cos(ang) * d * (x > innerWidth * 0.6 ? 1.15 : 1) - (x > innerWidth * 0.6 ? 70 : 0), dy = Math.sin(ang) * d - 40;
+    const w = 6 + Math.random() * 7, h = Math.random() < .4 ? w : w * (1.6 + Math.random());
+    bits.push(`<i style="left:${x}px;top:${y}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;background:${cols[n % cols.length]};border-radius:${Math.random() < .3 ? '50%' : '2px'};--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${(Math.random() * 900 - 450).toFixed(0)}deg;animation-delay:${(Math.random() * .08).toFixed(2)}s;animation-duration:${(1.2 + Math.random() * .5).toFixed(2)}s"></i>`);
+  }
+  box.innerHTML = bits.join('') + `<b style="left:${x}px;top:${y}px">🎉</b>`;
+  document.body.appendChild(box); setTimeout(() => box.remove(), 1900);
+}
 // Stock の下の段ボール：5秒に1回ガタガタ。押すと、びっくり箱・爆発・走り去る、のどれか（Settings でカートと一緒に隠せる）
 let boxBusy = false, boxLast = -1;
 function boxHtml(){ return mascotOn() ? `<div class="sbox"><button data-act="b_tap" aria-label="Stock box"><span class="bx">📦</span></button></div>` : ''; }
@@ -1671,6 +1690,7 @@ document.addEventListener('click', async ev => {
   if (a === 'memo') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'Memo saved'); el.disabled = false; if (r) closeSheet(); return; }
   if (a === 'clear_now') {
+    { const r = el.getBoundingClientRect(); party(r.left + r.width / 2, r.top + r.height / 2); }   // 買い物おつかれさま、のクラッカー
     armed = null; el.disabled = true;
     try{
       const back = token, targets = shown().filter(t => { const st = stateOf(t); return !lfold.has(t) && st && st.items.some(i=>i.done); });
