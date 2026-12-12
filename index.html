@@ -207,6 +207,10 @@ nav button.tab[data-t=stock].on{color:#2fa7a0}
 nav button.tab[data-t=hist].on{color:#c4775a}
 nav button.tab[data-t=talk].on{color:#ebd296}
 .row .stk{border-color:#2fa7a0;color:#58c4bd}
+.btn.mic{flex:none;width:48px;padding:0;font-size:20px;line-height:1;border-radius:12px}
+.btn.mic.on{background:#b3261e;border-color:#b3261e;animation:mic-pulse 1.2s ease-in-out infinite}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.55)}50%{box-shadow:0 0 0 7px rgba(179,38,30,0)}}
+.gtk{margin:0;padding-left:18px;color:var(--sub);font-size:13px;line-height:1.6}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
 .ltag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;line-height:19px}
@@ -311,7 +315,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.86'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.87'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -1124,6 +1128,8 @@ function setHtml(){
       <p>Shares the app only, not your groups. They start with their own new group.</p></div>
     <div class="card"><h2>Cart on the List</h2><div class="line" style="align-items:center"><button class="btn ghost" data-act="m_toggle">${mascotOn() ? 'Hide the cart' : 'Show the cart'}</button><span class="mcart${mascotOn() ? '' : ' off'}">${LOGO_SVG}</span></div>
       <p>The little cart that rolls along under your list.</p></div>
+    <div class="card"><h2>Good to know</h2>
+      <ul class="gtk"><li>The invite link is the key to a group. Anyone who has it can read and edit.</li><li>History shows the latest 100 entries.</li><li>Stock counts go up to 99.</li><li>Up to 300 photos per group. Photos are shrunk before saving.</li><li>Private memos (Chat → Only me) stay on this device only.</li><li>No sign-up. To use your groups on another device, use “My devices”.</li></ul></div>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
     <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
       <p>Updates automatically when opened. Version: ${BUILD}</p></div>`;
@@ -1138,7 +1144,7 @@ function fitSheet(){
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
 function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); $('main').style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
-function closeSheet(){ const b = $('back'); b.classList.remove('on'); $('main').style.overflow = ''; b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
+function closeSheet(){ if (mic) stopMic(); const b = $('back'); b.classList.remove('on'); $('main').style.overflow = ''; b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 // シートが開いている間は、後ろの画面を指で動かせないようにする（動かせるのは、シートの中の長い部分だけ）
 document.addEventListener('touchmove', ev => {
   if (!$('back').classList.contains('on')) return;
@@ -1147,7 +1153,7 @@ document.addEventListener('touchmove', ev => {
 }, {passive: false});
 function addSheet(){
   openSheet(`<div class="sh"><b>Add item</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
-    <div class="sb"><div class="chips hide" id="a_to"></div><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
+    <div class="sb"><div class="chips hide" id="a_to"></div><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off">${SR ? '<button class="btn ghost mic" id="a_mic" data-act="a_mic" aria-label="Voice input" aria-pressed="false">🎤</button>' : ''}<button class="btn" data-act="a_add">Add</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
   $('sheet').classList.add('tall');
   drawAddTo(); drawAdd();
@@ -1191,6 +1197,50 @@ function drawAdd(){
   }
   $('a_grid').innerHTML = all.length ? all.map(([e,n,k])=>`<button class="tile${onList.has(n)?' on':''}" data-act="a_pick" data-n="${esc(n)}" data-k="${k}"><span class="e">${picHtml(n, e)}</span><span class="t">${esc(n)}</span></button>`).join('')
     : `<p style="grid-column:1/-1;color:var(--sub);font-size:14px">${q ? 'No match. Tap Add to add it as typed.' : 'Type a name. Matching items appear here.'}</p>`;
+}
+/* ---------- 声で入れる（＋の画面のマイク） ----------
+   ブラウザの音声認識を使う。使えないブラウザではマイクのボタン自体を出さない。
+   聞き取った文を、知っている品名のところで区切って、そのまま List に足す。知らない言葉は入力欄に残す（Add で足せる）。 */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const SPOKEN_KEYS = Object.keys(CANON).sort((a,b) => b.length - a.length);
+function splitSpoken(text){
+  const items = [], rest = [];
+  for (const chunk of String(text||'').split(/[\s、。,，．・]+/)) {
+    const c = kana(chunk); let i = 0, buf = '';
+    const flush = () => { const b = buf.replace(/^[とやも]+|[とやもを]+$/g, ''); if (b) rest.push(b); buf = ''; };
+    while (i < c.length) {
+      // 言葉の切れ目でだけ品名を探す（知らない言葉の途中にある「す」を「酢」と取らないように）
+      const atEdge = buf.replace(/[とやも]/g, '') === '', afterParticle = /[とや]$/.test(buf);
+      const k = (atEdge || afterParticle) && SPOKEN_KEYS.find(key => c.startsWith(key, i)
+        && (atEdge || key.length >= 2)
+        && (key.length > 2 || i + key.length >= c.length || /[とやもを]/.test(c[i + key.length])));
+      if (k) { flush(); items.push(CANON[k]); i += k.length; }
+      else { buf += c[i]; i++; }
+    }
+    flush();
+  }
+  return {items: [...new Set(items)], rest: rest.join(' ')};
+}
+let mic = null, micOn = false;
+function stopMic(){ micOn = false; const r = mic; mic = null; if (r) { try{ r.onend = null; r.stop(); }catch(e){} } const b = $('a_mic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } const i = $('a_name'); if (i) i.placeholder = 'Item name'; }
+function startMic(){
+  if (!SR) return;
+  const r = new SR(); mic = r; micOn = true;
+  r.lang = (navigator.language || 'ja-JP').startsWith('ja') ? 'ja-JP' : navigator.language; r.continuous = true; r.interimResults = true;
+  r.onresult = async ev => {
+    for (let n = ev.resultIndex; n < ev.results.length; n++) {
+      const res = ev.results[n], t = res[0] && res[0].transcript || '', inp = $('a_name'); if (!inp) return;
+      if (!res.isFinal) { inp.value = t; drawAdd(); continue; }
+      const {items, rest} = splitSpoken(t);
+      inp.value = rest; drawAdd();
+      for (const nm of items) await addItem(nm, CAT_OF[nm] || CAT_OF[kana(nm)] || 'other');
+    }
+  };
+  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { toast('Microphone is not allowed'); stopMic(); } else if (ev.error === 'audio-capture') { toast('No microphone found'); stopMic(); } };
+  r.onend = () => { if (micOn && mic === r && $('a_mic')) { try{ r.start(); }catch(e){ stopMic(); } } else if (mic === r) stopMic(); };   // 黙ると止まるブラウザがあるので、続ける
+  try{ r.start(); }catch(e){ stopMic(); toast('Could not start the microphone'); return; }
+  const b = $('a_mic'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+  const i = $('a_name'); if (i) { i.placeholder = 'Listening… say item names'; i.blur(); }
 }
 async function addItem(name, cat){
   name = String(name||'').trim();
@@ -1342,6 +1392,7 @@ document.addEventListener('click', async ev => {
     listsSheet(); render(true); syncAndApply(true); toast('Removed from your devices'); return;
   }
   if (a === 'st_to') { activate(el.dataset.t); drawStockTo(); const i = $('st_name'); if (i) i.focus(); return; }
+  if (a === 'a_mic') { micOn ? stopMic() : startMic(); return; }
   if (a === 'a_to') { activate(el.dataset.t); drawAddTo(); drawAdd(); return; }
   if (a === 'l_create') {
     const nm = ($('l_new').value||'').trim(); if (!nm) { toast('Enter a group name'); return; }
