@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""BuyMemoZ のロゴを1か所から作り直す。
+
+ロゴの形（カート・Z・タイヤ）はこのファイルの定数だけに書いてある。
+形や色を変えたいときはここを直して、リポジトリの一番上で
+
+    python3 tools/build_icons.py
+
+を実行すると、次の全部が作り直される。
+
+    icon-180.png      iPhone のホーム画面アイコン
+    icon-512.png      manifest 用の大きいアイコン
+    favicon.svg       パソコンのブラウザのタブ用（背景なし・カートを枠いっぱいに）
+    favicon-64.png    favicon.svg が使えないブラウザ用
+    index.html        最初の画面のロゴ（LOGO_SVG の1行を書き換える）
+
+必要なもの: pip install cairosvg
+"""
+import math
+import re
+import sys
+from pathlib import Path
+
+import cairosvg
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# ---- 形と色（ここだけ直せばよい） ---------------------------------------
+ORANGE = "#EE6C35"
+BG = "#171615"
+WHITE = "#fff"
+# 設計座標：かごの中心が x=0。左右のタイヤは x=±25 で対称。
+BASKET = "M-48 -30L48 -30L38 20L-36 20Z"
+HANDLE = "M-72 -46L-60 -46L-50 -30"
+STROKE = 10
+WHEELS = [(-25, 47), (25, 47)]
+WHEEL_R = 11
+# 白い Z（Inter Display ExtraBold の Z を、かごの中心に合わせて輪郭にしたもの）
+Z_PATH = ("M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1"
+          "L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z")
+Z_CENTER = (1.0, -4.5)
+# Z に重ねる「とがった光」。None なら入れない。(長さの半分, 太さの半分)
+GLINT = None
+# アイコン全体での置き方（上下の中心を合わせるための平行移動と拡大率）
+SCALE = 1.02
+SHIFT_Y = -3.5
+# 最初の画面：タイヤを本来の中心からこれだけずらして描き、本来の中心を軸に回す
+WHEEL_OFFSET = 1.5
+# -------------------------------------------------------------------------
+
+
+def glint_points(half_len, half_w):
+    ang = math.atan2(12, 21)  # 左上 → 右下
+    ux, uy = math.cos(ang), math.sin(ang)
+    px, py = -uy, ux
+    cx, cy = Z_CENTER
+    pts = [(cx - ux * half_len, cy - uy * half_len), (cx + px * half_w, cy + py * half_w),
+           (cx + ux * half_len, cy + uy * half_len), (cx - px * half_w, cy - py * half_w)]
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+def art(wheel_offset=0.0, animated=False, glint=GLINT):
+    """設計座標でのロゴ本体（背景なし）。"""
+    p = [
+        f'<path d="{BASKET}" fill="{ORANGE}" stroke="{ORANGE}" stroke-width="{STROKE}" stroke-linejoin="round"/>',
+        f'<path d="{HANDLE}" fill="none" stroke="{ORANGE}" stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round"/>',
+        f'<path d="{Z_PATH}" fill="{WHITE}"/>',
+    ]
+    if glint:
+        p.append(f'<polygon points="{glint_points(*glint)}" fill="{WHITE}"/>')
+    for i, (x, y) in enumerate(WHEELS):
+        cls = (' class="wh w2"' if i else ' class="wh"') if animated else ""
+        cx = x + wheel_offset
+        p.append(f'<circle{cls} cx="{cx:g}" cy="{y:g}" r="{WHEEL_R:g}" fill="{ORANGE}"/>')
+    return "".join(p)
+
+
+def placed(inner):
+    return f'<g transform="translate(90 90) scale({SCALE:g}) translate(0 {SHIFT_Y:g})">{inner}</g>'
+
+
+def icon_svg(glint=GLINT):
+    """ホーム画面用：暗い地に置いたアイコン（角丸は iPhone が付ける）。"""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">'
+            f'<rect width="180" height="180" fill="{BG}"/>{placed(art(glint=glint))}</svg>')
+
+
+def favicon_svg(glint=GLINT):
+    """タブ用：背景なしで、カートを枠いっぱいに。"""
+    left, right = -72 - STROKE / 2, 48 + STROKE / 2      # 取っ手の左端 〜 かごの右端
+    top, bottom = -46 - STROKE / 2, 47 + WHEEL_R         # 取っ手の上端 〜 タイヤの下端
+    side = max(right - left, bottom - top) + 2
+    x0 = (left + right) / 2 - side / 2
+    y0 = (top + bottom) / 2 - side / 2
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:g} {y0:g} {side:g} {side:g}">'
+            f'{art(glint=glint)}</svg>')
+
+
+def logo_svg():
+    """最初の画面用：タイヤが回るインライン SVG。"""
+    return ('<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ">'
+            + placed(art(wheel_offset=WHEEL_OFFSET, animated=True)) + '</svg>')
+
+
+def png(svg, path, size):
+    cairosvg.svg2png(bytestring=svg.encode(), write_to=str(path), output_width=size, output_height=size)
+
+
+def main():
+    png(icon_svg(), ROOT / "icon-180.png", 180)
+    png(icon_svg(), ROOT / "icon-512.png", 512)
+    (ROOT / "favicon.svg").write_text(favicon_svg(), encoding="utf-8")
+    png(favicon_svg(), ROOT / "favicon-64.png", 64)
+
+    index = ROOT / "index.html"
+    html = index.read_text(encoding="utf-8")
+    new_line = "const LOGO_SVG = '" + logo_svg() + "';"
+    html, n = re.subn(r"const LOGO_SVG = '[^\n]*';", lambda m: new_line, html)
+    if n != 1:
+        sys.exit("index.html の LOGO_SVG の行が見つかりません（1行だけあるはず）")
+    index.write_text(html, encoding="utf-8")
+    print("作り直しました: icon-180.png icon-512.png favicon.svg favicon-64.png index.html(LOGO_SVG)")
+    print("アイコンを変えたら index.html の ?v= の数字と BUILD を1つ上げること。")
+
+
+if __name__ == "__main__":
+    main()
