@@ -430,7 +430,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-13.128'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-13.129'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -791,7 +791,39 @@ function adminPage(){
   </style><div class="adm"><h1>${APP_NAME} admin：品物と絵の一覧</h1>
     <p class="sub">ビルド ${BUILD} ・ 品物 ${all.length} ・ 絵あり ${withP} ・ 絵なし ${all.length - withP} ・ 画像ファイル ${files.size} 枚 ・ <a href="./" style="color:var(--accent)">アプリへ戻る</a></p>
     <div class="bar"><button data-f="all">全部</button><button data-f="yes">絵あり</button><button data-f="no">絵なし</button><input type="text" id="adm_q" placeholder="名前で探す" autocomplete="off"><span id="adm_n" class="sub" style="margin:0"></span></div>
-    <div id="adm_body"></div></div>`;
+    <div id="adm_body"></div>
+    <h2>数字（合言葉が要ります）</h2><div id="adm_num"><p class="sub">読み込み中…</p></div></div>`;
+  const num = $('adm_num'), dt = v => { try{ return new Date(v).toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}); }catch(e){ return ''; } };
+  const msg = e => { const m = String(e && e.message || e); return m.includes('admin_denied') ? '合言葉が違います。' : m.includes('admin_locked') ? '間違いが続いたので、1時間ほど止めています。' : m.includes('key_length') ? '合言葉は10文字以上にしてください。' : '読み込めませんでした。'; };
+  const form = (setup, note) => { num.innerHTML = setup
+    ? `<p class="sub">まだ合言葉が決まっていません。ここで決めた合言葉は、このページの数字を見るときに使います。10文字以上。保存されるのは照合用の値だけで、忘れると見られなくなります（作り直しは Claude に頼めます）。</p><div class="bar" style="position:static"><input type="password" id="adm_k1" placeholder="合言葉" autocomplete="new-password"><input type="password" id="adm_k2" placeholder="もう一度" autocomplete="new-password"><button id="adm_set">決める</button></div><p class="sub" id="adm_msg">${note || ''}</p>`
+    : `<div class="bar" style="position:static"><input type="password" id="adm_k1" placeholder="合言葉" autocomplete="current-password"><button id="adm_go">見る</button></div><p class="sub" id="adm_msg">${note || ''}</p>`; };
+  const table = (head, rows) => `<div style="overflow:auto"><table class="admt"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}" style="color:var(--sub)">まだありません</td></tr>`}</table></div>`;
+  const show = d => {
+    const mb = b => (b / 1048576).toFixed(1) + ' MB', known = n => CAT_OF[n] || CAT_OF[kana(n)], hasP = n => PHOTO[n] || PHOTO[kana(n)];
+    const days = [...new Set((d.usage || []).map(u => u.day))].slice(0, 14), U = (day, m) => ((d.usage || []).find(u => u.day === day && u.metric === m) || {}).n || 0;
+    const refs = {}; for (const u of d.usage || []) if (String(u.metric).startsWith('ref:')) refs[u.metric.slice(4)] = (refs[u.metric.slice(4)] || 0) + u.n;
+    num.innerHTML = `<style>.admt{border-collapse:collapse;font-size:13px;min-width:100%}.admt th,.admt td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}.admt th{color:var(--sub);font-weight:400}.admk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.admk div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub)}.admk b{display:block;font-size:20px;color:var(--text,#e9edf2)}.adm h3{font-size:14px;margin:18px 0 6px}</style>
+      <p class="sub">${dt(d.at)} 時点 ・ <a href="#" id="adm_re" style="color:var(--accent)">読み直す</a></p>
+      <div class="admk">${[['グループ', d.groups], ['この7日に動いたグループ', d.groups_active7], ['この7日の新しいグループ', d.groups_new7], ['個人キー', d.profiles], ['リストの品物（未購入）', d.items + '（' + d.items_open + '）'], ['ストックの品物', d.stock], ['利用者の写真', d.photos + ' 枚 / ' + mb(d.photo_bytes)], ['この7日の購入', d.bought7], ['この7日のメッセージ', d.messages7], ['データベース', mb(d.db_bytes) + ' / 500 MB'], ['要望', d.feedback_n]].map(([k, v]) => `<div><b>${esc(String(v))}</b>${k}</div>`).join('')}</div>
+      <h3>使われ方（1日に開いた端末の数、日本時間）</h3>${table(['日', '開いた', '初めて', 'iPhone', 'Android', 'パソコン', 'ホーム画面', '日本語', '複数グループ'], days.map(x => [esc(x), U(x, 'open'), U(x, 'first'), U(x, 'ios'), U(x, 'android'), U(x, 'desktop'), U(x, 'app'), U(x, 'ja'), U(x, 'multi')]))}
+      <h3>どこから来たか（初めての端末、この30日）</h3>${table(['来た元', '数'], Object.entries(refs).sort((a, b) => b[1] - a[1]).map(([k, v]) => [esc(k === 'direct' ? '直接・アプリ内・不明' : k), v]))}
+      <h3>一覧に無かった品物（多い順）— 足すかどうかの判断</h3>${table(['品名', '回数', '最後', '今の状態'], (d.missing_item || []).map(x => [esc(x.name), x.n, dt(x.last_at), known(x.name) ? '一覧に追加済み' : (x.n >= 3 ? '<b style="color:var(--accent)">足す候補</b>' : '様子見')]))}
+      <h3>絵の無かった品物（多い順）— 絵を作る順番</h3>${table(['品名', '回数', '最後', '今の状態'], (d.missing_photo || []).map(x => [esc(x.name), x.n, dt(x.last_at), hasP(x.name) ? '絵あり' : '絵なし']))}
+      <h3>要望・感想（新しい順、100件まで）</h3>${table(['日時', '内容', '環境'], (d.feedback || []).map(x => [dt(x.at), `<span style="white-space:pre-wrap;display:block;min-width:240px;max-width:560px">${esc(x.body)}</span>`, esc(x.meta)]))}`;
+  };
+  let key = '';
+  const load = async () => { try{ const d = await rpc('admin_stats', {p_key: key}); if (!d || d.denied) throw new Error('admin_denied'); if (d.locked) throw new Error('admin_locked'); show(d); }catch(e){ key = ''; form(false, msg(e)); } };
+  num.addEventListener('click', async ev => {
+    const id = ev.target.id; if (id === 'adm_re') { ev.preventDefault(); load(); return; }
+    if (id !== 'adm_go' && id !== 'adm_set') return;
+    const k = $('adm_k1').value; if (id === 'adm_set') { if (k.length < 10) { $('adm_msg').textContent = '合言葉は10文字以上にしてください。'; return; } if (k !== $('adm_k2').value) { $('adm_msg').textContent = '2つが同じではありません。'; return; }
+      try{ if (!(await rpc('admin_setup', {p_key: k}))) { form(false, 'もう合言葉は決まっています。'); return; } }catch(e){ $('adm_msg').textContent = msg(e); return; } }
+    key = k; num.innerHTML = '<p class="sub">読み込み中…</p>'; load();
+  });
+  num.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'adm_k1' && $('adm_go')) $('adm_go').click(); });
+  if (window.supabase) { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}); rpc('admin_has', {}).then(h => form(!h)).catch(() => form(false, '読み込めませんでした。')); }
+  else num.innerHTML = '<p class="sub">読み込めませんでした。</p>';
   const draw = () => {
     const q = st.q.trim(), qk = kana(q);
     const hit = x => (st.f === 'all' || (st.f === 'yes') === !!x.f) && (!q || x.n.includes(q) || kana(x.n).includes(qk) || (YOMI[x.n] || '').includes(qk));
@@ -1416,8 +1448,14 @@ function setHtml(){
       <p>Item names, memos, history and chat. Saved on this device.</p></div>
     <div class="card"><h2>Cart &amp; box</h2><div class="line" style="align-items:center"><button class="btn ghost" data-act="m_toggle">${mascotOn() ? 'Hide the cart' : 'Show the cart'}</button><span class="mcart${mascotOn() ? '' : ' off'}">${LOGO_SVG}</span></div>
       <p>The little cart that rolls along under your list.</p></div>
+    <div class="card"><h2>Feedback</h2>
+      <p>Missing an item or a picture? Something hard to use? Tell us.</p>
+      <textarea id="fb_text" rows="3" maxlength="600" placeholder="Write here"></textarea>
+      <div class="line" style="margin-top:8px"><button class="btn" data-act="fb_send">Send</button></div>
+      <p style="margin-top:6px">Only the text is sent. No name, no group. We can't reply, so please don't write personal details.</p>
+    </div>
     <div class="card"><h2>Good to know</h2>
-      <ul class="gtk"><li>The invite link is the key to a group. Anyone who has it can read and edit.</li><li>History shows the latest 100 entries.</li><li>Stock counts go up to 99.</li><li>When you add an item that has no picture or is not in the built-in list, only its name is counted, to decide which items and pictures to add next. Your group and your name are not sent with it.</li><li>Once a day, opening the app is counted (totals only: phone or computer, app or browser, language). Nothing that identifies you or your device is sent.</li><li>Up to 300 photos per group. Photos are shrunk before saving.</li><li>Private memos (Chat → Only me) stay on this device only.</li><li>No sign-up. To use your groups on another device, use “My devices”.</li></ul><p><a href="terms.html" target="_blank" rel="noopener" style="color:#5fd0c4">Terms &amp; privacy ›</a></p></div>
+      <ul class="gtk"><li>The invite link is the key to a group. Anyone who has it can read and edit.</li><li>History shows the latest 100 entries.</li><li>Stock counts go up to 99.</li><li>When you add an item that has no picture or is not in the built-in list, only its name is counted, to decide which items and pictures to add next. Your group and your name are not sent with it.</li><li>Once a day, opening the app is counted (totals only: phone or computer, app or browser, language). Nothing that identifies you or your device is sent.</li><li>Feedback you send is stored as text only.</li><li>Up to 300 photos per group. Photos are shrunk before saving.</li><li>Private memos (Chat → Only me) stay on this device only.</li><li>No sign-up. To use your groups on another device, use “My devices”.</li></ul><p><a href="terms.html" target="_blank" rel="noopener" style="color:#5fd0c4">Terms &amp; privacy ›</a></p></div>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
     <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
       <p>Updates automatically when opened. Version: ${BUILD}</p></div>`;
@@ -1574,7 +1612,12 @@ function countUse(){
     const ua = navigator.userAgent || '', first = !store.get('kl_seen');
     const m = ['open', /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop',
       (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'app' : 'web', lang === 'ja' ? 'ja' : 'en'];
-    if (first) m.push('first'); if (getLists().length > 1) m.push('multi');
+    if (first) { m.push('first');                         // 初めての端末のときだけ、どこから来たか（相手のサイト名だけ）
+      let r = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+      if (!r) { try{ const h = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; r = !h ? 'direct' : h === location.hostname ? '' : h.replace(/^www\./, ''); }catch(e){} }
+      if (r && /^[a-z0-9.-]{1,40}$/.test(r)) m.push('ref:' + r);
+    }
+    if (getLists().length > 1) m.push('multi');
     store.set('kl_seen', day);
     rpc('count_use', {p_token: token, p_metrics: m}).catch(() => { if (first) store.del('kl_seen'); else store.set('kl_seen', 'retry'); });
   }catch(e){}
@@ -1946,6 +1989,13 @@ document.addEventListener('click', async ev => {
   }
   if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl(el.dataset.t)}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
+  if (a === 'fb_send') {
+    const ta = $('fb_text'), v = (ta.value || '').trim(); if (!v) { toast('Write something first'); return; }
+    el.disabled = true;
+    try{ const ua = navigator.userAgent || ''; await rpc('send_feedback', {p_token: token, p_body: v.slice(0, 600), p_meta: BUILD + ' ' + (/iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop') + ' ' + lang}); ta.value = ''; toast('Thank you. Sent'); }
+    catch(e){ toast(errMsg(e)); }
+    el.disabled = false; return;
+  }
   if (a === 'lang') { if (el.dataset.l2 !== lang) setLang(el.dataset.l2); return; }
   if (a === 'g_reset') {                                 // 招待リンクを作り直す（2回押して実行）
     const t = el.dataset.t;
@@ -2039,6 +2089,8 @@ const JA = {
   'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. Invite opens the name, members, link and QR code of that group. 🗑 removes a group from your devices only. It stays for the other members.':'名前を押すとそのグループが開きます。丸を押すと、いくつかのグループを並べて表示します。≡ をドラッグで並び替え。「招待」で、そのグループの名前・メンバー・リンク・QRコードが開きます。🗑 は自分の端末から外すだけで、ほかのメンバーには残ります。',
   'Reset invite link':'招待リンクを作り直す','Tap again. The old link will stop working':'もう一度押すと、古いリンクは使えなくなります','If the link got out, make a new one. People who joined with the old link need the new link.':'リンクが外に出たら作り直せます。古いリンクで入った人には、新しいリンクが必要です。','New invite link is ready':'新しい招待リンクができました','Invite link was reset':'招待リンクが作り直されました','List not found.':'リストが見つかりません。',
   'Once a day, opening the app is counted (totals only: phone or computer, app or browser, language). Nothing that identifies you or your device is sent.':'1日1回、アプリを開いたことを数えます（合計だけ：スマホかパソコンか、アプリかブラウザか、ことば）。あなたや端末を見分ける情報は送りません。',
+  'Feedback':'要望・感想','Missing an item or a picture? Something hard to use? Tell us.':'足りない品物や絵、使いにくい所があれば教えてください。','Write here':'ここに書く','Only the text is sent. No name, no group. We can\'t reply, so please don\'t write personal details.':'送るのは文だけです。名前やグループは送りません。返事はできないので、個人の情報は書かないでください。','Write something first':'先に何か書いてください','Thank you. Sent':'ありがとうございます。送りました',
+  'Feedback you send is stored as text only.':'送った要望は、文だけを保存します。',
   'Close':'閉じる','Close settings':'設定を閉じる','Voice input':'声で入力','Switch group':'グループを切り替え','Clear bought items':'買った物を消す','Add photo':'写真を入れる','Choose a photo':'写真を選ぶ','Send to':'送り先','Back to my groups':'グループへ戻る','Cancel delete':'削除をやめる','Minus 1':'1つ減らす','Plus 1':'1つ増やす','Stock minus 1':'ストックを1つ減らす','Stock plus 1':'ストックを1つ増やす','Last 1':'残り1','Empty':'なし','Stock box':'ストックの箱'
 };
 const JA_RE = [
