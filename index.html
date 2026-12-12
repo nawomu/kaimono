@@ -39,7 +39,12 @@ h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overfl
 .seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding:12px 12px 230px}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;position:relative}
+.row[data-act=toggle]{touch-action:pan-y}
+.row.swiping{position:relative;z-index:1;background:var(--card);transition:none}
+.row.swback{position:relative;z-index:1;background:var(--card);transition:transform .18s ease-out}
+#swbg{position:absolute;left:0;right:0;z-index:0;background:#b71c1c;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;box-sizing:border-box}
+#swbg.far{background:#e53935;font-size:16px}
 .sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
 .sech .chev{color:var(--sub);font-size:12px;width:14px}
@@ -50,7 +55,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row .emo img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
 .tile .e img{width:52px;height:52px;object-fit:cover;border-radius:10px;display:inline-block;vertical-align:middle}
 .row .nm{font-size:17px;word-break:break-word}
-.row .stk{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;border:1px solid var(--accent);color:var(--accent);font-size:12px;line-height:18px;vertical-align:middle;white-space:nowrap}
+.row .stk{flex:none;display:inline-block;margin-left:2px;padding:0 6px;border-radius:9px;border:1px solid var(--accent);color:var(--accent);font-size:12px;line-height:18px;vertical-align:middle;white-space:nowrap}
 .row .body{line-height:1.25}
 .row .memo{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--sub);text-align:left;word-break:break-word;max-width:100%}
 .row .memo.has{border-style:solid;background:var(--soft);color:var(--ink);font-size:14px}
@@ -59,8 +64,8 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row .pri{color:var(--hi);font-weight:700;margin-right:4px}
 .row .ed{flex:none;width:38px;height:40px;border-radius:10px;color:var(--sub);font-size:17px}
 .row .ed.mm{width:auto;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);background:var(--bg)}
-.row .ed.mo{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.row .ed.tr{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,138,128,.6);background:var(--bg);font-size:22px;line-height:1;margin:0 4px 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.row .ed.mo{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.row .ed.tr{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid rgba(255,138,128,.6);background:var(--bg);font-size:22px;line-height:1;margin:0 4px 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .row .ed.arm{width:auto;height:30px;padding:0 14px;margin:0 6px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700}
 .row.srow{cursor:default;gap:6px}
 .row.srow .ed.mm{padding:0 8px}
@@ -190,7 +195,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.51'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.52'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -593,8 +598,9 @@ function rowHtml(i){
   const darm = armed === 'del:' + i.id;
   return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}" role="button" aria-pressed="${i.done?'true':'false'}">
     <span class="emo">${picHtml(i.name, emoOf(i))}</span>
-    <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}${stk?`<span class="stk" title="Linked to Stock (${stk.qty} at home)">📦${stk.qty}</span>`:''}</span>${memo}
+    <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
+    ${stk && !darm ? `<span class="stk" title="Linked to Stock (${stk.qty} at home)">📦${stk.qty}</span>` : ''}
     ${darm
       ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">Delete</button>`
       : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}: add to Stock">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: memo and edit">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">🗑</button>`}</div>`;
@@ -798,7 +804,52 @@ function editSheet(id){
 
 /* ---------- 操作 ---------- */
 function arm(key){ armed = key; clearTimeout(armTimer); armTimer = setTimeout(()=>{ armed = null; render(); }, 6000); render(); }
+// ---- 行を左にスワイプして削除 ----
+// 少し引く → 行に「Delete」ボタンが出る（押すと削除）。大きく引いて離す → そのまま削除。
+let sw = null, swipedAt = 0;
+function swClean(row){ const b = $('swbg'); if (b) b.remove(); if (row) { row.classList.remove('swiping'); row.style.transform = ''; } }
+document.addEventListener('touchstart', ev => {
+  sw = null;
+  if (tab !== 'list' || ev.touches.length !== 1) return;
+  const row = ev.target.closest('#main .row[data-act=toggle]'); if (!row) return;
+  const t = ev.touches[0]; sw = {row, id: row.dataset.id, x: t.clientX, y: t.clientY, dx: 0, on: false, w: row.offsetWidth};
+}, {passive: true});
+document.addEventListener('touchmove', ev => {
+  if (!sw) return;
+  const t = ev.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // 縦スクロール
+    if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (!sw.row.isConnected) { sw = null; return; }
+    sw.on = true; sw.row.classList.add('swiping');
+    const b = document.createElement('div'); b.id = 'swbg'; b.textContent = 'Delete';
+    b.style.top = sw.row.offsetTop + 'px'; b.style.height = sw.row.offsetHeight + 'px';
+    sw.row.parentNode.appendChild(b);
+  }
+  sw.dx = Math.min(0, dx);
+  sw.row.style.transform = `translateX(${sw.dx}px)`;
+  const b = $('swbg'); if (b) b.classList.toggle('far', -sw.dx > sw.w * 0.55);
+}, {passive: true});
+async function swEnd(cancel){
+  const s = sw; sw = null; if (!s || !s.on) return;
+  swipedAt = Date.now();
+  const row = s.row;
+  if (!row.isConnected) { swClean(null); return; }
+  if (!cancel && -s.dx > s.w * 0.55) {            // 大きく引いた：そのまま削除
+    row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = 'translateX(-100%)';
+    setTimeout(async () => { swClean(null); armed = null; await act('delete_item', {p_id: s.id}, 'Deleted'); }, 170);
+  } else if (!cancel && -s.dx > 56) {             // 少し引いた：Delete ボタンを出す
+    swClean(row); arm('del:' + s.id);
+  } else {                                         // 戻す
+    row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = '';
+    setTimeout(() => { row.classList.remove('swback'); swClean(null); }, 190);
+  }
+}
+document.addEventListener('touchend', () => swEnd(false));
+document.addEventListener('touchcancel', () => swEnd(true));
+
 document.addEventListener('click', async ev => {
+  if (Date.now() - swipedAt < 350) { ev.preventDefault(); return; }   // スワイプ直後のタップ扱いを無視
   const el = ev.target.closest('[data-act]'); if (!el) { if (ev.target.id === 'back') closeSheet(); return; }
   const a = el.dataset.act;
   if (a === 'link') return;
