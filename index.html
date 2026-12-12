@@ -274,6 +274,8 @@ input[type=text]:focus{padding-right:42px}
 .glab{display:block;margin:14px 0 6px;color:var(--sub);font-size:13px}
 .lcap{height:16px;margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--sub);line-height:16px}
 .lcap span{display:inline-block;width:50px;text-align:center;margin-left:1px}
+.greset{display:block;margin:14px auto 4px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13px}
+.greset.arm{border-color:#ff5a4f;color:#ff8a80}
 .lrow .linv{flex:none;height:30px;padding:0 12px;margin-right:8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:transparent;font:inherit;font-size:13px;font-weight:700}
 #inv_card.flash{animation:card-flash .9s ease-out}
 .linvp{padding:12px 14px 14px;border-top:1px solid var(--line);background:#191817}
@@ -428,7 +430,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.126'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-13.127'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -737,6 +739,7 @@ function putTokenInUrl(){
   if (token) u.searchParams.set('t', token); else u.searchParams.delete('t');
   try{ history.replaceState(null, '', u.toString()); }catch(e){}
 }
+let resetArm = '';   // Reset invite link を1回押した状態のグループ
 let invTo = null;   // My lists の「Invite to」で選んでいるリスト
 // My groups の下の「グループのこと」：選んだグループの名前・メンバー・招待を1か所で
 function invCardHtml(){
@@ -755,7 +758,9 @@ function invCardHtml(){
         <label class="glab">Invite</label>
         ${inviteBtns(invTo)}
         <div class="qr" data-qr="${esc(inviteUrl(invTo))}"></div>
-        <p>This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit. For your own other device, use Settings → My devices.</p>`;
+        <p>This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit. For your own other device, use Settings → My devices.</p>
+        <button class="greset${resetArm === invTo ? ' arm' : ''}" data-act="g_reset" data-t="${invTo}">${resetArm === invTo ? 'Tap again. The old link will stop working' : 'Reset invite link'}</button>
+        <p>If the link got out, make a new one. People who joined with the old link need the new link.</p>`;
 }
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'inv_to') { invTo = ev.target.value; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); } });
 function inviteBtns(t){
@@ -765,7 +770,45 @@ function inviteBtns(t){
 function appUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; return u.toString(); }   // アプリそのもののリンク（リストの鍵は入れない）
 function inviteUrl(t){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', t || token); return u.toString(); }
 
+/* ---------- 管理用：品物と絵の一覧（?admin=1）。読むだけで、何も書き換えない。秘密の情報は出さない ---------- */
+function adminPage(){
+  const all = []; for (const c of CATS) for (const [e, n] of (CATALOG[c.k] || [])) all.push({k: c.k, e, n, f: PHOTO[n] || PHOTO[kana(n)] || ''});
+  const withP = all.filter(x => x.f).length, files = new Set(Object.values(PHOTO));
+  const st = {f: 'all', q: ''};
+  document.documentElement.style.cssText = 'height:auto;overflow:auto'; document.body.style.cssText = 'height:auto;overflow:auto;position:static;padding:0;margin:0';
+  document.title = APP_NAME + ' admin';
+  document.body.innerHTML = `<style>
+    .adm{max-width:1100px;margin:0 auto;padding:18px 14px 60px}.adm h1{font-size:20px;margin:0 0 4px}.adm .sub{color:var(--sub);font-size:13px;margin:0 0 12px}
+    .adm .bar{position:sticky;top:0;z-index:5;background:var(--bg,#14171c);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .adm .bar button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px}.adm .bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+    .adm .bar input{flex:1;min-width:140px;max-width:260px}
+    .adm h2{font-size:15px;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}.adm h2 small{color:var(--sub);font-weight:400;margin-left:6px}
+    .adm .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+    .adm .t{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px 7px;text-align:center;font-size:12px;line-height:1.3;word-break:break-all}
+    .adm .t img{width:72px;height:72px;border-radius:10px;display:block;margin:0 auto 4px;background:#fff;object-fit:cover}
+    .adm .t .e{width:72px;height:72px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:38px;border-radius:10px;border:1px dashed var(--line);opacity:.75}
+    .adm .t.no{border-style:dashed}.adm .t .fn{display:block;color:var(--sub);font-size:10px}
+  </style><div class="adm"><h1>${APP_NAME} admin：品物と絵の一覧</h1>
+    <p class="sub">ビルド ${BUILD} ・ 品物 ${all.length} ・ 絵あり ${withP} ・ 絵なし ${all.length - withP} ・ 画像ファイル ${files.size} 枚 ・ <a href="./" style="color:var(--accent)">アプリへ戻る</a></p>
+    <div class="bar"><button data-f="all">全部</button><button data-f="yes">絵あり</button><button data-f="no">絵なし</button><input type="text" id="adm_q" placeholder="名前で探す" autocomplete="off"><span id="adm_n" class="sub" style="margin:0"></span></div>
+    <div id="adm_body"></div></div>`;
+  const draw = () => {
+    const q = st.q.trim(), qk = kana(q);
+    const hit = x => (st.f === 'all' || (st.f === 'yes') === !!x.f) && (!q || x.n.includes(q) || kana(x.n).includes(qk) || (YOMI[x.n] || '').includes(qk));
+    let h = '', n = 0;
+    for (const c of CATS) {
+      const a = all.filter(x => x.k === c.k), b = a.filter(hit); if (!b.length) continue; n += b.length;
+      h += `<h2>${c.e} ${esc(c.n)}<small>${a.filter(x => x.f).length} / ${a.length} 絵あり</small></h2><div class="g">` + b.map(x => `<div class="t${x.f ? '' : ' no'}">${x.f ? `<img loading="lazy" src="img/${x.f}.jpg" alt="">` : `<div class="e">${x.e}</div>`}${esc(x.n)}${x.f ? `<span class="fn">${esc(x.f)}.jpg</span>` : ''}</div>`).join('') + '</div>';
+    }
+    $('adm_body').innerHTML = h || '<p class="sub">ありません。</p>'; $('adm_n').textContent = n + ' 品';
+    document.querySelectorAll('.adm .bar button').forEach(b => b.classList.toggle('on', b.dataset.f === st.f));
+  };
+  document.querySelector('.adm .bar').addEventListener('click', ev => { const b = ev.target.closest('button[data-f]'); if (b) { st.f = b.dataset.f; draw(); } });
+  $('adm_q').addEventListener('input', ev => { st.q = ev.target.value; draw(); });
+  draw();
+}
 function boot(){
+  if (new URLSearchParams(location.search).has('admin')) { adminPage(); return; }
   if (!window.supabase) { document.body.innerHTML = '<p style="padding:24px">Could not load. Check your connection and reopen.</p>'; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}});
   me = (store.get('kl_name') || '').slice(0,20);
@@ -967,7 +1010,7 @@ function refresh(){
       if (s.photos_at !== photosAt) { photosAt = s.photos_at; loadPhotos(); }
       $('dot').classList.remove('off'); render();
     }catch(e){
-      if (String(e.message||'').includes('invalid_token')) { leave('List not found.'); return; }
+      if (String(e.message||'').includes('invalid_token')) { tokenGone(); return; }
       $('dot').classList.add('off');
     }finally{
       inflight = null;
@@ -983,6 +1026,33 @@ async function act(fn, args, okMsg){
     await refresh();
     return r === null || r === undefined ? true : r;
   }catch(e){ toast(errMsg(e)); refresh(); return null; }
+}
+// 鍵を入れ替える（この端末が覚えている物を、古い鍵 → 新しい鍵へ）
+function swapToken(old, nu){
+  const a = getLists(); const x = a.find(l => l.t === old); if (x) { x.t = nu; saveLists(a.filter((l, i) => l.t !== nu || a.indexOf(l) === i)); }
+  try{ const sh = JSON.parse(store.get('kl_show') || '[]'); if (Array.isArray(sh)) setShown(sh.map(t => t === old ? nu : t)); }catch(e){}
+  for (const k of ['kl_cache_', 'kl_ph_']) { const v = store.get(k + old); if (v != null) { store.set(k + nu, v); store.del(k + old); } }
+  const kn = jset('kl_synced'); if (kn.has(old)) { kn.delete(old); kn.add(nu); store.set('kl_synced', JSON.stringify([...kn])); }
+  if (others[old]) { others[nu] = others[old]; delete others[old]; }
+  if (invTo === old) invTo = nu;
+  if (token === old) { token = nu; store.set('kl_token', nu); putTokenInUrl(); subscribe(); }
+}
+// 今の鍵が無効になった：招待リンクが作り直されたのかもしれない。個人キーがあれば、新しい鍵を探して乗り換える
+let goneBusy = false;
+async function tokenGone(){
+  if (goneBusy) return; goneBusy = true;
+  try{
+    const old = token, before = new Set(getLists().map(l => l.t));
+    if (pid()) { for (let i = 0; i < 4 && syncing; i++) await new Promise(r => setTimeout(r, 700)); syncedAt = 0; try{ await syncProfile(true); }catch(e){} }
+    if (token !== old) return;
+    const added = getLists().filter(l => !before.has(l.t));
+    if (added.length) {
+      forgetList(old); store.del('kl_cache_' + old); store.del('kl_ph_' + old);
+      try{ const sh = JSON.parse(store.get('kl_show') || '[]'); if (Array.isArray(sh)) setShown(sh.map(t => t === old ? added[0].t : t)); }catch(e){}
+      toast('Invite link was reset'); switchTo(added[0].t, tab); return;
+    }
+    leave('List not found.');
+  } finally { goneBusy = false; }
 }
 function leave(msg){
   clearInterval(timer);
@@ -1863,6 +1933,17 @@ document.addEventListener('click', async ev => {
   if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl(el.dataset.t)}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
   if (a === 'lang') { if (el.dataset.l2 !== lang) setLang(el.dataset.l2); return; }
+  if (a === 'g_reset') {                                 // 招待リンクを作り直す（2回押して実行）
+    const t = el.dataset.t;
+    if (resetArm !== t) { resetArm = t; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); setTimeout(() => { if (resetArm === t) { resetArm = ''; const c2 = $('inv_card'); if (c2) c2.innerHTML = invCardHtml(); } }, 5000); return; }
+    resetArm = ''; el.disabled = true;
+    try{
+      const nu = String(await rpc('rotate_token', {p_token: t})).toLowerCase();
+      if (!UUID_RE.test(nu)) throw new Error('bad');
+      swapToken(t, nu); toast('New invite link is ready'); listsSheet(); render(true);
+    }catch(e){ toast(errMsg(e)); el.disabled = false; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); }
+    return;
+  }
   if (a === 'g_rename') {                                // My groups で選んだグループの名前を変える（全メンバーに反映）
     const t = el.dataset.t, v = ($('g_name').value||'').trim().slice(0,40); if (!v) { toast('Enter a group name'); return; }
     el.disabled = true;
@@ -1942,6 +2023,7 @@ const JA = {
   'List not found':'リストが見つかりません','Offline. Check your connection':'オフラインです。接続を確認してください','Something went wrong':'うまくいきませんでした','Too long or empty':'長すぎるか、空です','Too busy right now. Try again later':'今は混み合っています。あとでもう一度どうぞ','Could not load. Check your connection and reopen.':'読み込めませんでした。接続を確認して開き直してください。','Tap again to delete':'もう一度で削除','To hide this cart, go to Settings.':'カートを隠すには設定へ。',
   'This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit. For your own other device, use Settings → My devices.':'このリンクはグループの鍵です。家族に送るか、QRコードを読んでもらいます。リンクを持つ人は誰でも読み書きできます。自分のもう1台には、設定 → 自分の端末 を使います。',
   'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. Invite opens the name, members, link and QR code of that group. 🗑 removes a group from your devices only. It stays for the other members.':'名前を押すとそのグループが開きます。丸を押すと、いくつかのグループを並べて表示します。≡ をドラッグで並び替え。「招待」で、そのグループの名前・メンバー・リンク・QRコードが開きます。🗑 は自分の端末から外すだけで、ほかのメンバーには残ります。',
+  'Reset invite link':'招待リンクを作り直す','Tap again. The old link will stop working':'もう一度押すと、古いリンクは使えなくなります','If the link got out, make a new one. People who joined with the old link need the new link.':'リンクが外に出たら作り直せます。古いリンクで入った人には、新しいリンクが必要です。','New invite link is ready':'新しい招待リンクができました','Invite link was reset':'招待リンクが作り直されました','List not found.':'リストが見つかりません。',
   'Close':'閉じる','Close settings':'設定を閉じる','Voice input':'声で入力','Switch group':'グループを切り替え','Clear bought items':'買った物を消す','Add photo':'写真を入れる','Choose a photo':'写真を選ぶ','Send to':'送り先','Back to my groups':'グループへ戻る','Cancel delete':'削除をやめる','Minus 1':'1つ減らす','Plus 1':'1つ増やす','Stock minus 1':'ストックを1つ減らす','Stock plus 1':'ストックを1つ増やす','Last 1':'残り1','Empty':'なし','Stock box':'ストックの箱'
 };
 const JA_RE = [
