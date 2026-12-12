@@ -420,7 +420,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.120'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.121'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -482,6 +482,7 @@ const CATALOG_MORE = {
   drink:[["🍵","ほうじ茶","ほうじちゃ"],["🍵","ウーロン茶","うーろんちゃ"],["🍵","ルイボスティー"],["🫖","ティーバッグ"],["☕","インスタントコーヒー"],["☕","コーヒー豆","こーひーまめ"],["☕","ドリップコーヒー"],["☕","カフェオレ"],["☕","ココア"],["🥤","コーラ"],["🥤","サイダー"],["🧃","オレンジジュース"],["🧃","りんごジュース"],["🧃","トマトジュース"],["🥬","青汁","あおじる"],["🍶","甘酒","あまざけ"],["🧃","栄養ドリンク","えいようどりんく"],["🥤","エナジードリンク"],["🍺","ノンアルコールビール"],["🍺","発泡酒","はっぽうしゅ"],["🥃","ハイボール"],["🍶","焼酎","しょうちゅう"],["🍶","梅酒","うめしゅ"],["🍷","赤ワイン","あかわいん"],["🍷","白ワイン","しろわいん"],["🍾","スパークリングワイン"],["🍋","レモンサワー"],["🧊","ロックアイス"]],
   daily:[["🧴","洗顔料","せんがんりょう"],["🧴","化粧水","けしょうすい"],["🧴","乳液","にゅうえき"],["🧴","日焼け止め","ひやけどめ"],["💄","リップクリーム"],["🧴","ハンドクリーム"],["🧻","綿棒","めんぼう"],["🧻","コットン"],["🪒","カミソリ"],["🪒","シェービングフォーム"],["🧴","制汗剤","せいかんざい"],["🧴","ヘアワックス"],["🧻","生理用品","せいりようひん"],["👶","おむつ"],["🧻","おしりふき"],["🧻","ウェットティッシュ"],["🧻","除菌シート","じょきんしーと"],["🧴","アルコール消毒","あるこーるしょうどく"],["🧴","漂白剤","ひょうはくざい"],["🧴","お風呂用洗剤","おふろようせんざい"],["🧴","トイレ用洗剤","といれようせんざい"],["🧴","カビ取り剤","かびとりざい"],["🗑️","排水口ネット","はいすいこうねっと"],["📦","クッキングシート"],["🧤","ゴム手袋","ごむてぶくろ"],["🥢","割り箸","わりばし"],["🥤","紙コップ","かみこっぷ"],["🍽️","紙皿","かみざら"],["🥤","ストロー"],["🥢","つまようじ"],["⭕","輪ゴム","わごむ"],["🧴","消臭剤","しょうしゅうざい"],["🧴","芳香剤","ほうこうざい"],["🧴","防虫剤","ぼうちゅうざい"],["🧴","殺虫剤","さっちゅうざい"],["🌀","蚊取り線香","かとりせんこう"],["🔥","カイロ"],["🛁","入浴剤","にゅうよくざい"],["🧼","石けん","せっけん"],["🦷","デンタルフロス"],["🧴","マウスウォッシュ"],["💧","目薬","めぐすり"],["🩹","湿布","しっぷ"],["💊","風邪薬","かぜぐすり"],["👕","洗濯ネット","せんたくねっと"],["👕","ハンガー"],["📎","セロハンテープ"],["📦","ガムテープ"],["🖊️","ペン"],["📓","ノート"],["✉️","封筒","ふうとう"],["✉️","切手","きって"],["📄","コピー用紙","こぴーようし"],["🐾","ペットフード"],["🐱","キャットフード"],["🐶","ドッグフード"],["🐱","猫砂","ねこすな"],["🐾","ペットシーツ"],["🕯️","ろうそく"],["🔥","ライター"],["👁️","コンタクト洗浄液","こんたくとせんじょうえき"],["🧽","メラミンスポンジ"],["🧹","フローリングシート"],["🧴","洗濯のり","せんたくのり"],["🧴","クエン酸","くえんさん"],["🧴","重曹","じゅうそう"],["🧻","ポケットティッシュ"],["🧦","靴下","くつした"],["☂️","傘","かさ"]],
 };
+CATALOG_MORE.meat.push(['🥩','すき焼き用の肉','すきやきようのにく'],['🥩','ローストビーフ'],['🥩','ひき肉','ひきにく'],['🥩','牛もも','ぎゅうもも'],['🥩','牛バラ','ぎゅうばら'],['🥩','牛カルビ','ぎゅうかるび'],['🥩','牛ロース','ぎゅうろーす'],['🥩','豚肩ロース','ぶたかたろーす'],['🍗','手羽中','てばなか'],['🥩','ステーキ肉','すてーきにく']);
 for (const k in CATALOG_MORE) for (const [e,n,y] of CATALOG_MORE[k]) { CATALOG[k].push([e,n]); if (y) YOMI[n] = y; }
 const EMO = {}, CAT_OF = {};
 for (const k in CATALOG) for (const [e,n] of CATALOG[k]) {
@@ -490,6 +491,7 @@ for (const k in CATALOG) for (const [e,n] of CATALOG[k]) {
 }
 // 表記ゆれをそろえる：ひらがな・カタカナ・漢字・別名のどれで入れても、同じ品物として扱う
 const ALIAS = {
+  'しゃぶしゃぶ肉':'しゃぶしゃぶ用の肉','しゃぶしゃぶ用肉':'しゃぶしゃぶ用の肉','すき焼き肉':'すき焼き用の肉','すき焼き用肉':'すき焼き用の肉','焼肉用肉':'焼肉用の肉','焼き肉用の肉':'焼肉用の肉','ミンチ':'ひき肉','挽き肉':'ひき肉','豚もも肉':'豚もも','牛もも肉':'牛もも','牛バラ肉':'牛バラ','カルビ':'牛カルビ',
   '人参':'にんじん','キャロット':'にんじん','玉葱':'玉ねぎ','オニオン':'玉ねぎ','葱':'ねぎ','長ねぎ':'ねぎ','胡瓜':'きゅうり','茄子':'なす','南瓜':'かぼちゃ','パンプキン':'かぼちゃ',
   'じゃが芋':'じゃがいも','馬鈴薯':'じゃがいも','ポテト':'じゃがいも','薩摩芋':'さつまいも','苺':'いちご','ストロベリー':'いちご','林檎':'りんご','アップル':'りんご','蜜柑':'みかん','檸檬':'レモン','葡萄':'ぶどう','グレープ':'ぶどう',
   '生姜':'しょうが','ジンジャー':'しょうが','大蒜':'にんにく','ガーリック':'にんにく','牛蒡':'ごぼう','蓮根':'れんこん','椎茸':'しいたけ','舞茸':'まいたけ','榎':'えのき','えのきだけ':'えのき','えのき茸':'えのき','榎茸':'えのき','えのきだけ':'えのき','占地':'しめじ','紫蘇':'大葉','しそ':'大葉',
@@ -1320,7 +1322,7 @@ function setHtml(){
     <div class="card"><h2>Cart &amp; box</h2><div class="line" style="align-items:center"><button class="btn ghost" data-act="m_toggle">${mascotOn() ? 'Hide the cart' : 'Show the cart'}</button><span class="mcart${mascotOn() ? '' : ' off'}">${LOGO_SVG}</span></div>
       <p>The little cart that rolls along under your list.</p></div>
     <div class="card"><h2>Good to know</h2>
-      <ul class="gtk"><li>The invite link is the key to a group. Anyone who has it can read and edit.</li><li>History shows the latest 100 entries.</li><li>Stock counts go up to 99.</li><li>Up to 300 photos per group. Photos are shrunk before saving.</li><li>Private memos (Chat → Only me) stay on this device only.</li><li>No sign-up. To use your groups on another device, use “My devices”.</li></ul></div>
+      <ul class="gtk"><li>The invite link is the key to a group. Anyone who has it can read and edit.</li><li>History shows the latest 100 entries.</li><li>Stock counts go up to 99.</li><li>When you add an item that has no picture or is not in the built-in list, only its name is counted, to decide which items and pictures to add next. Your group and your name are not sent with it.</li><li>Up to 300 photos per group. Photos are shrunk before saving.</li><li>Private memos (Chat → Only me) stay on this device only.</li><li>No sign-up. To use your groups on another device, use “My devices”.</li></ul></div>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
     <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
       <p>Updates automatically when opened. Version: ${BUILD}</p></div>`;
@@ -1467,11 +1469,21 @@ function startMic(){
   const b = $('a_mic'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
   const i = $('a_name') || $('sa_name'); if (i) { i.placeholder = 'Listening… say item names'; i.blur(); }
 }
+// 一覧に無い品物・写真の無い品物が足されたら、名前と回数だけを数えておく（次に足す品物・作る写真を決める材料。誰のどのグループかは送らない）
+function noteMissing(name){
+  try{
+    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !window.KL_TEST_NOTE) return;   // 手元の試し動かしでは数えない
+    const n = String(name||'').trim(); if (!n || n.length > 40) return;
+    const known = CAT_OF[n] || CAT_OF[kana(n)];
+    if (!known) rpc('note_missing', {p_token: token, p_name: n, p_kind: 'item'}).catch(()=>{});
+    else if (!PHOTO[n] && !PHOTO[kana(n)] && !photos[n]) rpc('note_missing', {p_token: token, p_name: n, p_kind: 'photo'}).catch(()=>{});
+  }catch(e){}
+}
 async function addItem(name, cat){
   name = String(name||'').trim();
   if (!name) { toast('Enter a name'); return; }
   const r = await act('add_item', {p_name:name, p_category:cat||'', p_qty:'', p_actor:me}, `“${name}” added`);
-  if (r) drawAdd();
+  if (r) { drawAdd(); noteMissing(name); }
 }
 let editId = null, editName = '';
 function editSheet(id){
