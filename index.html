@@ -428,7 +428,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.125'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.126'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -537,6 +537,7 @@ function errMsg(e){
   if (m.includes('invalid_token')) return 'List not found';
   if (m.includes('item_not_found')) return 'Already deleted';
   if (m.includes('too_many_photos')) return 'Max 300 photos';
+  if (m.includes('too_many') && !m.includes('too_many_photos')) return 'Too busy right now. Try again later';
   if (m.includes('check constraint')) return 'Too long or empty';
   if (m.includes('Failed to fetch') || m.includes('NetworkError') || m.includes('Load failed')) return 'Offline. Check your connection';
   return 'Something went wrong';
@@ -1938,7 +1939,7 @@ const JA = {
   'Enter a group name':'グループの名前を入れてください','Enter a name first':'先に名前を入れてください','Enter a name':'名前を入れてください','Enter your name':'あなたの名前を入れてください','Link selected. Copy it':'リンクを選びました。コピーしてください','Max 99':'99までです','Max 300 photos':'写真は300枚までです',
   'Microphone is not allowed':'マイクが許可されていません','No microphone found':'マイクが見つかりません','Removed from your devices':'端末から外しました','Saved':'保存しました','This group was removed on another device':'このグループは別の端末で外されました','This link looks wrong':'リンクが正しくないようです','Up to date':'最新です',
   'Cart hidden':'カートを隠しました','Cart is back on the List':'カートを出しました','Open Settings to copy the link':'設定からリンクをコピーできます','Already deleted':'もう消えています','Deleted':'削除しました','Memo saved':'メモを保存しました','Photo added':'写真を入れました','Photo removed':'写真を外しました','Removed from Stock':'ストックから外しました',
-  'List not found':'リストが見つかりません','Offline. Check your connection':'オフラインです。接続を確認してください','Something went wrong':'うまくいきませんでした','Too long or empty':'長すぎるか、空です','Could not load. Check your connection and reopen.':'読み込めませんでした。接続を確認して開き直してください。','Tap again to delete':'もう一度で削除','To hide this cart, go to Settings.':'カートを隠すには設定へ。',
+  'List not found':'リストが見つかりません','Offline. Check your connection':'オフラインです。接続を確認してください','Something went wrong':'うまくいきませんでした','Too long or empty':'長すぎるか、空です','Too busy right now. Try again later':'今は混み合っています。あとでもう一度どうぞ','Could not load. Check your connection and reopen.':'読み込めませんでした。接続を確認して開き直してください。','Tap again to delete':'もう一度で削除','To hide this cart, go to Settings.':'カートを隠すには設定へ。',
   'This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit. For your own other device, use Settings → My devices.':'このリンクはグループの鍵です。家族に送るか、QRコードを読んでもらいます。リンクを持つ人は誰でも読み書きできます。自分のもう1台には、設定 → 自分の端末 を使います。',
   'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. Invite opens the name, members, link and QR code of that group. 🗑 removes a group from your devices only. It stays for the other members.':'名前を押すとそのグループが開きます。丸を押すと、いくつかのグループを並べて表示します。≡ をドラッグで並び替え。「招待」で、そのグループの名前・メンバー・リンク・QRコードが開きます。🗑 は自分の端末から外すだけで、ほかのメンバーには残ります。',
   'Close':'閉じる','Close settings':'設定を閉じる','Voice input':'声で入力','Switch group':'グループを切り替え','Clear bought items':'買った物を消す','Add photo':'写真を入れる','Choose a photo':'写真を選ぶ','Send to':'送り先','Back to my groups':'グループへ戻る','Cancel delete':'削除をやめる','Minus 1':'1つ減らす','Plus 1':'1つ増やす','Stock minus 1':'ストックを1つ減らす','Stock plus 1':'ストックを1つ増やす','Last 1':'残り1','Empty':'なし','Stock box':'ストックの箱'
