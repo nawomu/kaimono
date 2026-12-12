@@ -84,7 +84,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:c
 .scap span{display:inline-block}
 .lhead + .scap{margin-top:-25px;margin-bottom:9px}
 .row .sq{flex:none;width:30px;height:30px;line-height:30px;text-align:center;font-size:18px;font-weight:700}
-.row .sq.q1{color:#ffb020;box-shadow:inset 0 0 0 2px #ffb020;border-radius:50%}
+.row .sq.q1{color:#ff5a4f;box-shadow:inset 0 0 0 2px #ff5a4f;border-radius:50%}
 .row .sq.q0{color:#1a1210;background:#ff6fa5;border-radius:50%}
 .row .ed.mm.onl{opacity:.55;border-style:dashed}
 .row.srow .ed.mm:not(.onl){border-color:var(--accent);color:var(--accent)}
@@ -132,6 +132,8 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 #back.on{display:flex}
 #sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 #sheet.tall{height:88%}
+#back.top{align-items:flex-start;background:rgba(0,0,0,.38)}
+#sheet.top{height:auto;max-height:72%;border-radius:0 0 18px 18px;padding-top:env(safe-area-inset-top);padding-bottom:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #sheet.full{height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top)}
 .sh.acts{gap:8px}
 .sh.acts .btn{padding:9px 16px}
@@ -213,6 +215,15 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .btn.mic.on{background:#b3261e;border-color:#b3261e;animation:mic-pulse 1.2s ease-in-out infinite}
 @keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.55)}50%{box-shadow:0 0 0 7px rgba(179,38,30,0)}}
 .gtk{margin:0;padding-left:18px;color:var(--sub);font-size:13px;line-height:1.6}
+.sadd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;margin:6px 0 4px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--accent);font:inherit;font-size:15px;font-weight:700}
+.sadd .pl{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+#sheet[data-tab=stock]{--accent:#2fa7a0;--soft:#1c3533}
+.glab{display:block;margin:14px 0 6px;color:var(--sub);font-size:13px}
+.lcap{height:16px;margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--sub);line-height:16px}
+.lcap span{display:inline-block;width:50px;text-align:center;margin-left:1px}
+.lrow .linv{flex:none;height:30px;padding:0 12px;margin-right:8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:transparent;font:inherit;font-size:13px;font-weight:700}
+#inv_card.flash{animation:card-flash .9s ease-out}
+@keyframes card-flash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 2px transparent}}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
 .ltag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;line-height:19px}
@@ -317,7 +328,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.88'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.89'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -492,8 +503,8 @@ function listsSheet(){
   if (cur) for (const l of ls) if (l.t === token && !l.name) l.name = cur; // 作った直後は名前がまだ保存されていないことがある
   openSheet(`<div class="sh"><b>My groups</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'group')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'group')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New group</button></div>
-      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. ' : ''}🗑 removes a group from your devices only. It stays for the other members.</p>
+      ${ls.length > 1 ? '<div class="lcap"><span>Show</span></div>' : ''}<div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'group')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="linv" data-act="l_invite" data-t="${l.t}" aria-label="Invite to ${esc(l.name||'group')}">Invite</button><button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'group')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New group</button></div>
+      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. ' : ''}Invite shows the link and QR code for that group. 🗑 removes a group from your devices only. It stays for the other members.</p>
       <div class="card" id="inv_card">${invCardHtml()}</div>
     </div>`);
   $('sheet').classList.add('tall');
@@ -606,15 +617,27 @@ function putTokenInUrl(){
   try{ history.replaceState(null, '', u.toString()); }catch(e){}
 }
 let invTo = null;   // My lists の「Invite to」で選んでいるリスト
+// My groups の下の「グループのこと」：選んだグループの名前・メンバー・招待を1か所で
 function invCardHtml(){
   const ls = getLists(); if (!ls.some(l => l.t === invTo)) invTo = token;
   const nm = l => esc(l.name || (l.t ? listName(l.t) : '') || '(no name)');
+  const cur = ls.find(l => l.t === invTo) || {t: invTo};
+  const st = stateOf(invTo);
+  if (!st) rpc('get_state', {p_token: invTo}).then(x => { others[invTo] = x; const c = $('inv_card'); if (c && !(document.activeElement && document.activeElement.id === 'g_name')) c.innerHTML = invCardHtml(); }).catch(()=>{});
   const head = ls.length > 1
-    ? `<h2 class="invh">Invite to <span class="invsel"><select id="inv_to" aria-label="Group to invite to">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
-    : `<h2>Invite to “${nm(ls[0] || {})}”</h2>`;
-  return `${head}${inviteBtns(invTo)}
+    ? `<h2 class="invh">Group <span class="invsel"><select id="inv_to" aria-label="Group to show">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
+    : `<h2>Group “${nm(ls[0] || {})}”</h2>`;
+  return `${head}
+        <label class="glab" for="g_name">Name</label>
+        <div class="line"><input type="text" id="g_name" maxlength="40" value="${nm(cur)}" autocomplete="off"><button class="btn" data-act="g_rename" data-t="${invTo}">Save</button></div>
+        <p style="margin-top:6px">Changes the name for every member.</p>
+        <label class="glab">Members</label>
+        <div class="chips" id="g_members" style="flex-wrap:wrap;overflow:visible">${st ? withList(invTo, membersHtml) : '<span style="color:var(--sub)">…</span>'}</div>
+        <p style="margin-top:2px">Names that added or bought something in this group.</p>
+        <label class="glab">Invite</label>
+        ${inviteBtns(invTo)}
         <div class="qr" data-qr="${esc(inviteUrl(invTo))}"></div>
-        <p>Send this link to family, or let them scan the QR code. For your own other device, use Settings → My devices.</p>`;
+        <p>This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit. For your own other device, use Settings → My devices.</p>`;
 }
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'inv_to') { invTo = ev.target.value; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); } });
 function inviteBtns(t){
@@ -1048,28 +1071,39 @@ function chatHtml(){
 }
 // 入力欄は作り直さない（作り直すと、日本語入力の変換中の文字が切れて濁点が打てなくなる）。下の #st_body だけ書き換える
 function stockHtml(){
-  return `<p class="shint"><span>📦</span>What you have at home. Linked with your List.</p><div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div><div class="chips hide" id="st_to"></div><div id="st_body">${stockBody()}</div>`;
+  return `<p class="shint"><span>📦</span>What you have at home. Linked with your List.</p><div class="line f"><input type="search" id="st_name" placeholder="Search Stock" maxlength="80" enterkeyhint="search" autocomplete="off"></div><div id="st_body">${stockBody()}</div>`;
 }
+// 足すのは、グループごとの「＋ Add」から（押すと入力の画面が開く）。上の欄は探すだけ
+const saddHtml = t => `<button class="sadd" data-act="st_addrow" data-t="${t}"><span class="pl">＋</span>Add</button>`;
 function stockBody(){
   const q = kana(($('st_name') || {}).value || '');
-  const all = state.stock || [];
-  let h = '';
-  if (q) {                                              // 打った文字に合う品物の候補（まだ Stock にないもの）。押すとそのまま Stock に入る
-    const have = new Set(all.map(x=>x.name)), seen = new Set(), hits = [];
-    const push = (e,n) => {
-      if (seen.has(n) || have.has(n)) return;
-      const a = kana(n), b = YOMI[n] || '';
-      const r = (a.startsWith(q) || b.startsWith(q) || CANON[q] === n) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
-      if (r < 0) return; seen.add(n); hits.push([r,e,n]);
-    };
-    for (const k in CATALOG) for (const [e,n] of CATALOG[k]) push(e,n);
-    for (const i of state.items) push(emoOf(i), i.name);
-    hits.sort((x,y)=>x[0]-y[0]);
-    if (hits.length) h += `<div class="chips" id="st_cands" style="flex-wrap:wrap;overflow:visible">${hits.slice(0,8).map(([r,e,n])=>`<button data-act="st_pick" data-n="${esc(n)}">${e} ${esc(n)}</button>`).join('')}</div>`;
-  }
   const sh = shown();
-  if (sh.length > 1) return h + sh.map(t => lheadHtml(t, ((stateOf(t)||{}).stock||[]).length) + (lfold.has(t) ? '' : (withList(t, () => stockRows(q, true)) ?? `<p class="lempty">Loading…</p>`))).join('');
-  return h + stockRows(q, false);
+  if (sh.length > 1) return sh.map(t => lheadHtml(t, ((stateOf(t)||{}).stock||[]).length) + (lfold.has(t) ? '' : (withList(t, () => stockRows(q, true)) ?? `<p class="lempty">Loading…</p>`) + (q ? '' : saddHtml(t)))).join('');
+  return stockRows(q, false) + (q ? '' : saddHtml(token));
+}
+function stockAddSheet(){
+  openSheet(`<div class="sh"><b>Add to Stock${shown().length > 1 ? ' · ' + esc(listName(token)) : ''}</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="sa_name" placeholder="Item name (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="sa_add">Add</button></div>
+    <div id="sa_body"></div></div>`);
+  $('sheet').classList.add('top'); $('back').classList.add('top'); $('sheet').dataset.tab = 'stock';
+  drawStockAdd(); $('sa_name').focus();
+}
+function drawStockAdd(){                                 // 打った文字に合う品物の候補（まだ Stock にないもの）。押すとそのまま Stock に入る
+  const el = $('sa_body'); if (!el) return;
+  const q = kana($('sa_name').value), have = new Set((state.stock||[]).map(x=>x.name)), seen = new Set(), hits = [];
+  if (!q) { el.innerHTML = `<p style="color:var(--sub);font-size:14px;margin:4px 2px">Type a name. Matching items appear here.</p>`; return; }
+  const push = (e,n) => {
+    if (seen.has(n) || have.has(n)) return;
+    const a = kana(n), b = YOMI[n] || '';
+    const r = (a.startsWith(q) || b.startsWith(q) || CANON[q] === n) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
+    if (r < 0) return; seen.add(n); hits.push([r,e,n]);
+  };
+  for (const k in CATALOG) for (const [e,n] of CATALOG[k]) push(e,n);
+  for (const i of state.items) push(emoOf(i), i.name);
+  const yk = n => YOMI[n] || kana(n);
+  hits.sort((x,y)=> (x[0]-y[0]) || yk(x[2]).localeCompare(yk(y[2]), 'ja'));
+  el.innerHTML = hits.length ? `<div class="chips" id="st_cands" style="flex-wrap:wrap;overflow:visible">${hits.slice(0,12).map(([r,e,n])=>`<button data-act="sa_pick" data-n="${esc(n)}">${e} ${esc(n)}</button>`).join('')}</div>`
+    : `<p style="color:var(--sub);font-size:14px;margin:4px 2px">${have.has(canon($('sa_name').value)) ? 'Already in Stock. Tap Add to add one more.' : 'No match. Tap Add to add it as typed.'}</p>`;
 }
 // 「Left」（残りの数）の小さな見出しを、数字の列の真上に置く
 function drawStockTo(){
@@ -1092,8 +1126,8 @@ function stockRows(q, multi){
                 .sort((a,b) => yk(a).localeCompare(yk(b), 'ja') || a.name.localeCompare(b.name, 'ja'));
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
   let h = '';
-  if (!all.length && !q) return multi ? `<p class="lempty">Nothing in Stock.</p>` : h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
-  if (!st.length) return multi ? `<p class="lempty">${q ? 'No match.' : 'Nothing in Stock.'}</p>` : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
+  if (!all.length && !q) return multi ? '' : h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
+  if (!st.length) return multi ? (q ? `<p class="lempty">No match.</p>` : '') : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock.' : ''}</p>`;
   h += `<div class="scap"><span>Left</span></div><div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}>${(p => p === NOEMO ? `<button class="emo addpic" data-act="pic_add" data-n="${esc(x.name)}" aria-label="${esc(x.name)}: add a picture">${p}</button>` : `<span class="emo">${p}</span>`)(picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || ((CAT_OF[x.name] || CAT_OF[kana(x.name)]) && CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]] ? CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]].e : NOEMO)))}
@@ -1105,16 +1139,9 @@ function stockRows(q, multi){
   return h;
 }
 function setHtml(){
-  return `<h3 class="grp">This group · ${esc((state.household && state.household.name) || '')}</h3>
-    <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something in this group.</p></div>
-    <div class="card"><h2>Invite to this group</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
-      ${inviteBtns()}
-      <div class="qr" data-qr="${esc(inviteUrl())}"></div>
-      <p>This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit.</p></div>
-    <div class="card"><h2>Group name</h2><div class="line"><input type="text" id="s_house" maxlength="40" value="${esc((state.household && state.household.name) || '')}" autocomplete="off"><button class="btn" data-act="s_rename">Save</button></div>
-      <p>Changes the name for every member.</p></div>
-    <div class="card"><h2>Manage groups</h2><button class="btn ghost" data-act="lists">Open my groups</button>
-      <p>Switch, reorder, or remove a group from your devices.</p></div>
+  return `<h3 class="grp">Groups</h3>
+    <div class="card"><h2>My groups</h2><button class="btn ghost" data-act="lists">Open my groups</button>
+      <p>Rename, invite, see members, reorder, add or remove groups.</p></div>
     <h3 class="grp">You</h3>
     <div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
       <p>Shown on purchases and messages.</p></div>
@@ -1122,7 +1149,7 @@ function setHtml(){
       <p style="margin-top:0">Use all your groups on your phone and computer. Scan this with your other device, or open the link there.</p>
       ${pid() ? `<div class="qr" data-qr="${esc(deviceUrl())}"></div>
       <div class="line"><button class="btn" data-act="p_copy" style="flex:1">Copy my link</button><a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': my devices link') + '&body=' + encodeURIComponent('Open this on my other device:\n' + deviceUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email to me</a></div>
-      <p>This is your personal key. Keep it to yourself. To share with family, use “Invite to this group”.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
+      <p>This is your personal key. Keep it to yourself. To share with family, open My groups and use Invite.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
     <h3 class="grp">App</h3>
     <div class="card" id="s_tell"><h2>Tell a friend</h2>
       <div class="line"><button class="btn" data-act="t_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="t_share" style="flex:1">Share</button>':''}<a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': a simple shopping memo') + '&body=' + encodeURIComponent('Try this simple shopping memo app. Free, no sign-up:\n' + appUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>
@@ -1145,7 +1172,7 @@ function fitSheet(){
   if (vv) { b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto'; }
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
-function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); $('main').style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
+function openSheet(html, full){ $('sheet').removeAttribute('data-tab'); $('sheet').classList.remove('tall', 'top'); $('back').classList.remove('top'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); $('main').style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
 function closeSheet(){ if (mic) stopMic(); const b = $('back'); b.classList.remove('on'); $('main').style.overflow = ''; b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 // シートが開いている間は、後ろの画面を指で動かせないようにする（動かせるのは、シートの中の長い部分だけ）
 document.addEventListener('touchmove', ev => {
@@ -1157,7 +1184,7 @@ function addSheet(){
   openSheet(`<div class="sh"><b>Add item</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb"><div class="chips hide" id="a_to"></div><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off">${SR ? '<button class="btn ghost mic" id="a_mic" data-act="a_mic" aria-label="Voice input" aria-pressed="false">🎤</button>' : ''}<button class="btn" data-act="a_add">Add</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
-  $('sheet').classList.add('tall');
+  $('sheet').classList.add('top'); $('back').classList.add('top');
   drawAddTo(); drawAdd();
   $('a_name').focus();
 }
@@ -1376,8 +1403,13 @@ document.addEventListener('click', async ev => {
   if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk' && tab !== 'hist') $('main').scrollTop = 0; else refresh(); return; }
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
-  if (a === 'add') { addSheet(); return; }
+  if (a === 'add') { if (tab !== 'list') { tab = 'list'; armed = null; render(); $('main').scrollTop = 0; } addSheet(); return; }   // ＋は List に足すボタン。ほかの画面で押したら、後ろも List に切り替える
   if (a === 'l_fold') { const t = el.dataset.t; lfold.has(t) ? lfold.delete(t) : lfold.add(t); render(true); placeCaps(); return; }
+  if (a === 'l_invite') {                                // その行のグループの「名前・メンバー・招待」を下に出して、そこへ動く
+    invTo = el.dataset.t; const c = $('inv_card'); if (!c) return;
+    c.innerHTML = invCardHtml(); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+    const q = c.querySelector('.qr'); (q || c).scrollIntoView({behavior: 'smooth', block: 'center'}); return;
+  }
   if (a === 'l_add') { newListSheet(); return; }
   if (a === 'lists') { invTo = token; listsSheet(); return; }
   if (a === 'c_to') { chatTo = el.dataset.v; render(); $('msg').focus(); return; }
@@ -1404,7 +1436,6 @@ document.addEventListener('click', async ev => {
     forgetList(t); store.del('kl_cache_' + t); store.del('kl_ph_' + t); delete others[t]; if (pid()) leftLocally(t);
     listsSheet(); render(true); syncAndApply(true); toast('Removed from your devices'); return;
   }
-  if (a === 'st_to') { activate(el.dataset.t); drawStockTo(); const i = $('st_name'); if (i) i.focus(); return; }
   if (a === 'a_mic') { micOn ? stopMic() : startMic(); return; }
   if (a === 'a_to') { activate(el.dataset.t); drawAddTo(); drawAdd(); return; }
   if (a === 'l_create') {
@@ -1429,10 +1460,11 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `“${i.name}” added to Stock`); return; }
-  if (a === 'st_pick') { const n = el.dataset.n; const inp = $('st_name'); if (inp) inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock` + (shown().length > 1 ? ' · ' + listName(token) : '')); return; }
-  if (a === 'st_add') {
-    const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('Enter a name'); return; }
-    inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock` + (shown().length > 1 ? ' · ' + listName(token) : '')); return;
+  if (a === 'st_addrow') { const t = el.dataset.t; if (t && t !== token) activate(t); stockAddSheet(); return; }
+  if (a === 'sa_pick' || a === 'sa_add') {
+    const inp = $('sa_name'), n = a === 'sa_pick' ? el.dataset.n : canon(inp.value); if (!n) { toast('Enter a name'); return; }
+    inp.value = ''; if (a === 'sa_add') inp.focus();
+    await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock` + (shown().length > 1 ? ' · ' + listName(token) : '')); drawStockAdd(); return;
   }
   if (a === 'st_inc' || a === 'st_dec') {
     const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return;
@@ -1534,12 +1566,15 @@ document.addEventListener('click', async ev => {
   }
   if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl(el.dataset.t)}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
-  if (a === 's_rename') {
-    const v = ($('s_house').value||'').trim().slice(0,40); if (!v) { toast('Enter a group name'); return; }
+  if (a === 'g_rename') {                                // My groups で選んだグループの名前を変える（全メンバーに反映）
+    const t = el.dataset.t, v = ($('g_name').value||'').trim().slice(0,40); if (!v) { toast('Enter a group name'); return; }
     el.disabled = true;
-    try{ await rpc('rename_household', {p_token: token, p_name: v}); if (state.household) state.household.name = v; store.set('kl_cache_'+token, JSON.stringify(state)); rememberList(token, v); if (document.activeElement) document.activeElement.blur(); toast('Saved'); render(true); }
-    catch(e){ toast(errMsg(e)); }
-    el.disabled = false; return;
+    try{
+      await rpc('rename_household', {p_token: t, p_name: v});
+      if (t === token) { if (state.household) state.household.name = v; store.set('kl_cache_'+token, JSON.stringify(state)); } else if (others[t] && others[t].household) others[t].household.name = v;
+      rememberList(t, v); if (document.activeElement) document.activeElement.blur(); toast('Saved'); listsSheet(); render(true);
+    }catch(e){ toast(errMsg(e)); el.disabled = false; }
+    return;
   }
   if (a === 's_leave') { if (armed !== 'leave') { arm('leave'); return; } armed = null; leave(); return; }
 });
@@ -1550,13 +1585,14 @@ async function sendMsg(){
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
-document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') { if ($('st_body')) { $('st_body').innerHTML = stockBody(); placeCaps(); } } });
+document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') { if ($('st_body')) { $('st_body').innerHTML = stockBody(); placeCaps(); } } else if (ev.target.id === 'sa_name') drawStockAdd(); });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
   if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
   else if (ev.target.id === 'e_note' || ev.target.id === 'e_name') { ev.preventDefault(); document.querySelector('[data-act="e_save"]').click(); }
   else if (ev.target.id === 'm_note') { ev.preventDefault(); document.querySelector('[data-act="m_save"]').click(); }
-  else if (ev.target.id === 'st_name') { ev.preventDefault(); document.querySelector('[data-act="st_add"]').click(); }
+  else if (ev.target.id === 'st_name') { ev.preventDefault(); ev.target.blur(); }
+  else if (ev.target.id === 'sa_name') { ev.preventDefault(); document.querySelector('[data-act="sa_add"]').click(); }
   else if (ev.target.id === 'msg') { ev.preventDefault(); sendMsg(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && me) { refresh(); refreshOthers(); checkUpdate(); syncAndApply(false); } });
