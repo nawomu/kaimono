@@ -31,5 +31,5 @@
 - `qrcode.js`：QR Code Generator for JavaScript（Kazuhiko Arase、MIT ライセンス）https://github.com/kazuhikoarase/qrcode-generator
   「QRコード」は株式会社デンソーウェーブの登録商標です。
 - img/satsumaimo.jpg — さつまいも：阿部さんが撮った写真（2026-12-12）。背景を白く切り抜き。出典の表記は不要。
-- img/yuba.jpg — 湯葉：阿部さんが撮った写真（2026-12-12）。背景を白く切り抜き。出典の表記は不要。
-- img/tofu.jpg — 豆腐・絹ごし豆腐：阿部さんが撮った写真（2026-12-12）。皿を外して白い背景に。出典の表記は不要。
+- img/yuba2.jpg — 湯葉：阿部さんが撮った写真（2026-12-12）。黒い皿ごと四角く切り出し。出典の表記は不要。
+- img/tofu2.jpg — 豆腐・絹ごし豆腐：阿部さんが撮った写真（2026-12-12）。黒い皿ごと四角く切り出し。出典の表記は不要。
