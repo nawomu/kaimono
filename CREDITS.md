@@ -30,3 +30,4 @@
 
 - `qrcode.js`：QR Code Generator for JavaScript（Kazuhiko Arase、MIT ライセンス）https://github.com/kazuhikoarase/qrcode-generator
   「QRコード」は株式会社デンソーウェーブの登録商標です。
+- img/satsumaimo.jpg — さつまいも：阿部さんが撮った写真（2026-12-12）。背景を白く切り抜き。出典の表記は不要。
