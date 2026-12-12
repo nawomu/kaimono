@@ -255,7 +255,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.61'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.62'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -558,6 +558,7 @@ function inviteBtns(t){
   const mail = 'mailto:?subject=' + encodeURIComponent(APP_NAME + ': join my shopping list') + '&body=' + encodeURIComponent('Open this link to join the list:\n' + inviteUrl(t));
   return `<div class="line"><button class="btn" data-act="s_copy" data-t="${t||token}" style="flex:1">Copy link</button>${navigator.share?`<button class="btn ghost" data-act="s_share" data-t="${t||token}" style="flex:1">Share</button>`:''}<a class="btn ghost" href="${esc(mail)}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>`;
 }
+function appUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; return u.toString(); }   // アプリそのもののリンク（リストの鍵は入れない）
 function inviteUrl(t){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', t || token); return u.toString(); }
 
 function boot(){
@@ -1025,6 +1026,10 @@ function setHtml(){
       <div class="line"><button class="btn" data-act="p_copy" style="flex:1">Copy my link</button><a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': my devices link') + '&body=' + encodeURIComponent('Open this on my other device:\n' + deviceUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email to me</a></div>
       <p>This is your personal key. Keep it to yourself. To share a list with family, use “Invite to this list”.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
     <h3 class="grp">App</h3>
+    <div class="card" id="s_tell"><h2>Tell a friend</h2>
+      <div class="line"><button class="btn" data-act="t_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="t_share" style="flex:1">Share</button>':''}<a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': a simple shopping memo') + '&body=' + encodeURIComponent('Try this simple shopping memo app. Free, no sign-up:\n' + appUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>
+      <div class="qr" data-qr="${esc(appUrl())}"></div>
+      <p>Shares the app only, not your lists. They start with their own empty list.</p></div>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
     <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
       <p>Updates automatically when opened. Version: ${BUILD}</p></div>`;
@@ -1315,6 +1320,13 @@ document.addEventListener('click', async ev => {
       if (i && i.offsetParent && i.value === u && !$('inv_card')) { i.focus(); i.select(); toast('Link selected. Copy it'); }
       else { const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); toast(ok ? 'Copied' : 'Open Settings to copy the link'); }
     }
+    return;
+  }
+  if (a === 't_share') { try{ await navigator.share({title: APP_NAME, text: 'Try this simple shopping memo app. Free, no sign-up.', url: appUrl()}); }catch(e){} return; }
+  if (a === 't_copy') {
+    const u = appUrl();
+    try{ await navigator.clipboard.writeText(u); toast('Copied'); }
+    catch(e){ const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); toast(ok ? 'Copied' : u); }
     return;
   }
   if (a === 'p_copy') {
