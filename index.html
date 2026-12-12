@@ -54,10 +54,14 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row{display:flex;align-items:center;gap:10px;padding:3px 2px 3px 8px;border-top:1px solid var(--line);min-height:46px}
 .row .emo{font-size:23px;width:36px;height:36px;line-height:36px;border-radius:9px;background:var(--soft);text-align:center;flex:none}
 .row .body{flex:1;min-width:0}
+.noemo{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block}
+.row .emo:has(.noemo){background:#f3f1ee}
+.row .emo .noemo{width:28px;height:28px;vertical-align:middle;margin-top:-3px}
+.row.done .emo .noemo{width:20px;height:20px}
 .row .emo img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
 .tile .e img{width:52px;height:52px;object-fit:cover;border-radius:10px;display:inline-block;vertical-align:middle}
 .row .nm{font-size:17px;word-break:break-word}
-.row .stk{flex:none;display:inline-block;margin-left:2px;padding:0 6px;border-radius:9px;border:1px solid var(--accent);color:var(--accent);font-size:12px;line-height:18px;vertical-align:middle;white-space:nowrap}
+.row .stk{flex:none;display:inline-block;margin:0 -4px 0 0;padding:0 8px;border-radius:13px;border:1px solid var(--accent);color:var(--accent);font-size:13px;line-height:26px;vertical-align:middle;white-space:nowrap}
 .row .body{line-height:1.25}
 .row .memo{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:8px;border:1px dashed var(--line);font-size:13px;color:var(--sub);text-align:left;word-break:break-word;max-width:100%}
 .row .memo.has{border-style:solid;background:var(--soft);color:var(--ink);font-size:14px}
@@ -66,8 +70,8 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row .pri{color:var(--hi);font-weight:700;margin-right:4px}
 .row .ed{flex:none;width:38px;height:40px;border-radius:10px;color:var(--sub);font-size:17px}
 .row .ed.mm{width:auto;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink);background:var(--bg)}
-.row .ed.mo{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.row .ed.tr{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid rgba(255,138,128,.6);background:var(--bg);font-size:22px;line-height:1;margin:0 4px 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.row .ed.mo{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.row .ed.tr{box-sizing:border-box;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid rgba(255,138,128,.6);background:var(--bg);font-size:22px;line-height:1;margin:0 4px 0 -4px;display:inline-flex;align-items:center;justify-content:center}
 .row .ed.arm{width:auto;height:30px;padding:0 14px;margin:0 6px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700}
 .row.srow{cursor:default;gap:6px}
 .row.srow .ed.mm{padding:0 8px}
@@ -86,8 +90,8 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row.done .meta br{display:none}
 .row.done .stk{opacity:.6}
 .row.done .ed.mo,.row.done .ed.tr{flex:0 0 30px;width:30px;min-width:30px;height:30px}
-.row.done .ed.mo{font-size:8px;margin:0 7px}
-.row.done .ed.tr{font-size:16px;margin:0 9px 0 7px}
+.row.done .ed.mo{font-size:8px;margin:0 5px}
+.row.done .ed.tr{font-size:16px;margin:0 9px 0 1px}
 .row.done .ed.mm{height:24px;font-size:11px;padding:0 8px}
 .row.done .emo{opacity:.45}
 .mini{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);margin-left:auto}
@@ -153,6 +157,11 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .ev.msg.me .bub{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .ev .tm{font-size:11px;color:var(--sub);margin:2px 6px 0;text-align:right}
 .lrow{display:flex;align-items:center;gap:2px;width:100%;border-top:1px solid var(--line)}
+.invsel select option{background:var(--card);color:var(--ink)}
+.invh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.invsel{position:relative;display:inline-flex;max-width:100%}
+.invsel::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:13px;color:var(--sub)}
+.invsel select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:700;color:inherit;background:transparent;border:1px solid var(--line,#3a3a3a);border-radius:999px;height:36px;padding:0 30px 0 14px;max-width:100%;text-overflow:ellipsis}
 .lrow .ckb{flex:none;width:52px;height:50px;position:relative}
 .lrow .ckb::before{content:'';position:absolute;left:14px;top:13px;width:22px;height:22px;border-radius:50%;border:2px solid var(--sub);box-sizing:border-box}
 .lrow .ckb.on::before{border-color:var(--accent)}
@@ -160,12 +169,23 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .lrow .lnm{flex:1;min-width:0;text-align:left;padding:13px 12px 13px 2px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow .ltr{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,138,128,.5);font-size:17px;line-height:1;margin:0 4px}
 .lrow .drag{flex:none;width:44px;height:50px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--sub);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.lrow.dragging{background:var(--soft);position:relative;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.5)}
-.ltag{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;line-height:19px;vertical-align:1px}
-.lhead{display:block;width:100%;text-align:left;margin:14px 0 6px;padding:2px 6px;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+.lrow{scale:1;transition:scale .16s ease, box-shadow .16s ease, background .16s ease}
+.sorting .lrow{transition:transform .18s ease, scale .16s ease, box-shadow .16s ease, background .16s ease}
+.sorting .lrow.dragging{transition:scale .16s ease, box-shadow .16s ease, background .16s ease}
+.sorting .lrow.dragging.dropping{transition:transform .16s ease, scale .16s ease, box-shadow .16s ease}
+.lrow.dragging{background:var(--soft);position:relative;z-index:2;scale:1.04;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.lrow.dragging.dropping{scale:1;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.lrow.dragging .drag{cursor:grabbing;color:var(--ink)}
+.laddrow{display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px 0 13px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--accent,#f26b35);font:inherit;font-size:16px;font-weight:700;text-align:left}
+.laddrow .pl{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+#inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
+.who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
+.ltag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;line-height:19px}
+.lhead{display:flex;align-items:center;margin:10px 0 2px;padding:0 0 0 6px;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+.lhead .lhn{flex:1;min-width:0;text-align:left;font:inherit;color:inherit;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lhead .lhx{flex:none;width:40px;height:32px;margin-right:2px;color:var(--sub);font-size:14px;display:flex;align-items:center;justify-content:center}
+.lhead .lhx::before{content:'✕';width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px}
 .lhead:first-child{margin-top:2px}
-.lhead.on{color:var(--accent)}
-.lhead.on::after{content:' ●';font-size:9px;vertical-align:2px}
 .lempty{margin:0 6px 8px;color:var(--sub);font-size:14px}
 .lrow:first-child{border-top:0}
 .lrow .ck{width:20px;color:var(--accent);font-weight:700}
@@ -229,7 +249,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.57'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.58'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -373,7 +393,7 @@ function withList(t, fn){
   try{ return fn(); } finally { state = keep; rowList = ''; picPhotos = null; }
 }
 function listName(t){ const st = stateOf(t); return (st && st.household && st.household.name) || (getLists().find(l=>l.t===t)||{}).name || '(no name)'; }
-function lheadHtml(t){ return `<button class="lhead${t===token?' on':''}" data-act="l_focus" data-l="${t}">${esc(listName(t))}</button>`; }
+function lheadHtml(t){ return `<div class="lhead${t===token?' on':''}"><button class="lhn" data-act="lists">${esc(listName(t))}</button><button class="lhx" data-act="l_hide" data-t="${t}" aria-label="Hide ${esc(listName(t))} from this screen"></button></div>`; }
 let othersBusy = false;
 async function refreshOthers(){
   if (othersBusy) return; othersBusy = true;
@@ -403,16 +423,24 @@ function listsSheet(){
   if (cur) for (const l of ls) if (l.t === token && !l.name) l.name = cur; // 作った直後は名前がまだ保存されていないことがある
   openSheet(`<div class="sh"><b>My lists</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'list')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'list')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}</div>
+      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'list')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'list')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New list</button></div>
       <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that list. Tap the circles to show several lists together. Drag ≡ to reorder. ' : ''}🗑 removes a list from your devices only. It stays for the other members.</p>
-      <div class="card"><h2>Invite to “${esc((ls.find(l=>l.t===token)||{}).name||'this list')}”</h2>${inviteBtns()}
-        <div class="qr" data-qr="${esc(inviteUrl())}"></div>
-        <p>Send this link to family, or let them scan the QR code. For your own other device, use Settings → My devices.</p></div>
-      <div class="card"><h2>New list</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="e.g. Private, Parents" autocomplete="off"><button class="btn" data-act="l_create">Create</button></div>
-        <p>Only people with the invite link can see a list. Share it with no one to keep it private.</p></div>
-      <div class="card"><h2>Join with a link</h2><div class="line"><input type="text" id="l_link" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div></div>
+      <div class="card" id="inv_card">${invCardHtml()}</div>
     </div>`);
   $('sheet').classList.add('tall');
+}
+function newListSheet(){
+  openSheet(`<div class="sh"><b>New list</b><button class="xbtn" data-act="lists" aria-label="Back to my lists">✕</button></div>
+    <div class="sb">
+      <div class="card"><h2>Name</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="e.g. Private, Parents" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="l_create">Create</button></div>
+        <p>A list is one shared memo. Make one for family, one for work, one just for you.</p>
+        <p>Only people with the invite link can see a list. Share the link with no one to keep it private.</p>
+        <p>You can show several lists together on one screen, and switch any time.</p></div>
+      <div class="card"><h2>Join with a link</h2><div class="line"><input type="text" id="l_link" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div>
+        <p>Got an invite link from family? Paste it here.</p></div>
+    </div>`);
+  $('sheet').classList.add('tall');
+  const i = $('l_new'); if (i) { try{ i.focus(); }catch(e){} }
 }
 
 /* ---------- 端末どうしの同期（My devices） ----------
@@ -508,11 +536,23 @@ function putTokenInUrl(){
   if (token) u.searchParams.set('t', token); else u.searchParams.delete('t');
   try{ history.replaceState(null, '', u.toString()); }catch(e){}
 }
-function inviteBtns(){
-  const mail = 'mailto:?subject=' + encodeURIComponent(APP_NAME + ': join my shopping list') + '&body=' + encodeURIComponent('Open this link to join the list:\n' + inviteUrl());
-  return `<div class="line"><button class="btn" data-act="s_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="s_share" style="flex:1">Share</button>':''}<a class="btn ghost" href="${esc(mail)}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>`;
+let invTo = null;   // My lists の「Invite to」で選んでいるリスト
+function invCardHtml(){
+  const ls = getLists(); if (!ls.some(l => l.t === invTo)) invTo = token;
+  const nm = l => esc(l.name || (l.t ? listName(l.t) : '') || '(no name)');
+  const head = ls.length > 1
+    ? `<h2 class="invh">Invite to <span class="invsel"><select id="inv_to" aria-label="List to invite to">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
+    : `<h2>Invite to “${nm(ls[0] || {})}”</h2>`;
+  return `${head}${inviteBtns(invTo)}
+        <div class="qr" data-qr="${esc(inviteUrl(invTo))}"></div>
+        <p>Send this link to family, or let them scan the QR code. For your own other device, use Settings → My devices.</p>`;
 }
-function inviteUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', token); return u.toString(); }
+document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'inv_to') { invTo = ev.target.value; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); } });
+function inviteBtns(t){
+  const mail = 'mailto:?subject=' + encodeURIComponent(APP_NAME + ': join my shopping list') + '&body=' + encodeURIComponent('Open this link to join the list:\n' + inviteUrl(t));
+  return `<div class="line"><button class="btn" data-act="s_copy" data-t="${t||token}" style="flex:1">Copy link</button>${navigator.share?`<button class="btn ghost" data-act="s_share" data-t="${t||token}" style="flex:1">Share</button>`:''}<a class="btn ghost" href="${esc(mail)}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>`;
+}
+function inviteUrl(t){ const u = new URL(location.href); u.search=''; u.hash=''; u.searchParams.set('t', t || token); return u.toString(); }
 
 function boot(){
   if (!window.supabase) { document.body.innerHTML = '<p style="padding:24px">Could not load. Check your connection and reopen.</p>'; return; }
@@ -743,7 +783,9 @@ const PHOTO = {'りんご':'apple','バナナ':'banana','キャベツ':'cabbage'
 for (const n of Object.keys(PHOTO)) { const k = kana(n); if (!PHOTO[k]) PHOTO[k] = PHOTO[n]; }
 let photos = {}, photosAt;
 const picHtml = (name, emoji) => { const u = (picPhotos || photos)[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
-const emoOf = i => EMO[i.name] || EMO[kana(i.name)] || CAT_MAP[catOf(i)].e;
+// 絵が決まっていない品物のしるし：カゴの線画（📦 は Stock のしるしなので使わない）
+const NOEMO = '<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)" fill="none" stroke="#8f8a84" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M-50 -30L50 -30L39 22L-37 22Z"/><path d="M-74 -46L-61 -46L-50 -30"/><path d="M-14 -17L15 -17L-14 9L15 9" stroke-width="8"/><circle cx="-23.5" cy="48" r="8"/><circle cx="26.5" cy="48" r="8"/></g></svg>';
+const emoOf = i => EMO[i.name] || EMO[kana(i.name)] || (catOf(i) === 'other' ? NOEMO : CAT_MAP[catOf(i)].e);
 const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
 const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
 
@@ -811,7 +853,7 @@ function listHtml(){
       for (const t of sh) {
         const st = stateOf(t);
         const nm = (st && st.household && st.household.name) || names.get(t) || '(no name)';
-        h += `<button class="lhead${t===token?' on':''}" data-act="l_focus" data-l="${t}">${esc(nm)}</button>`;
+        h += lheadHtml(t);
         if (!st) { h += `<p class="lempty">Loading…</p>`; continue; }
         rowStock = st.stock || []; rowList = t; picPhotos = t === token ? photos : cachedPhotos(t);
         const a = st.items.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
@@ -887,7 +929,7 @@ function histHtml(){
     const d = fmtDay(g.first);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
     const cnt = new Map(); for (const x of g.items) cnt.set(x, (cnt.get(x)||0) + 1);
-    h += `<div class="ev buy"><div class="who"><span>${g.list ? `<span class="ltag">${esc(g.list)}</span>` : ''}${esc(g.actor||'Someone')} bought this</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
+    h += `<div class="ev buy"><div class="who"><span>${esc(g.actor||'Someone')} bought this</span><span class="wr">${g.list ? `<span class="ltag">${esc(g.list)}</span>` : ''}<span class="wt">${fmtTime(g.last)}</span></span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
   }
   return h;
 }
@@ -940,7 +982,7 @@ function stockRows(q, multi){
   if (!st.length) return multi ? `<p class="lempty">${q ? 'No match.' : 'Nothing in Stock.'}</p>` : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
-    return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
+    return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || ((CAT_OF[x.name] || CAT_OF[kana(x.name)]) && CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]] ? CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]].e : NOEMO))}</span>
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
       ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
         : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}: minus 1"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="Stock ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}: plus 1">＋</button>
@@ -1057,21 +1099,36 @@ function arm(key){ armed = key; clearTimeout(armTimer); armTimer = setTimeout(()
 // ---- リスト切り替えの画面：≡ をドラッグして並び替え ----
 document.addEventListener('pointerdown', ev => {
   const h = ev.target.closest && ev.target.closest('.lrow .drag'); if (!h) return;
-  const row = h.closest('.lrow'), box = row.parentNode; ev.preventDefault();
-  row.classList.add('dragging');   // 動かすと行を付け替えるので、指の動きは画面全体で受ける
+  const row = h.closest('.lrow'), box = row.parentNode, rows = [...box.querySelectorAll('.lrow')]; ev.preventDefault();
+  const from = rows.indexOf(row), n = rows.length, H = row.getBoundingClientRect().height, y0 = ev.clientY;
+  let to = from, done = false;
+  box.classList.add('sorting'); row.classList.add('dragging');   // ふわっと浮く → 指についてくる → ほかの行がすっとよける
+  try{ if (navigator.vibrate) navigator.vibrate(8); }catch(e){}
   const move = e => {
-    let before = null;
-    for (const r of box.querySelectorAll('.lrow')) { if (r === row) continue; const b = r.getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { before = r; break; } }
-    if (before !== row.nextElementSibling || before === null && row !== box.lastElementChild) box.insertBefore(row, before);
+    if (done) return;
+    const dy = Math.max(-from * H - 6, Math.min((n - 1 - from) * H + 6, e.clientY - y0));
+    row.style.transform = `translateY(${dy}px)`;
+    to = Math.max(0, Math.min(n - 1, Math.round(from + dy / H)));
+    rows.forEach((r, i) => { if (r !== row) r.style.transform = (i > from && i <= to) ? `translateY(${-H}px)` : (i < from && i >= to) ? `translateY(${H}px)` : ''; });
+    e.preventDefault();
   };
   const up = () => {
+    if (done) return; done = true;
     document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-    row.classList.remove('dragging');
-    const order = [...box.querySelectorAll('.lrow')].map(r => r.dataset.t), ls = getLists();
-    saveLists(order.map(t => ls.find(l => l.t === t)).filter(Boolean).concat(ls.filter(l => !order.includes(l.t))));
-    render(true);
+    row.classList.add('dropping'); row.style.transform = `translateY(${(to - from) * H}px)`;   // 行き先にすっと収まる
+    setTimeout(() => {
+      box.classList.remove('sorting'); row.classList.remove('dragging', 'dropping');
+      rows.forEach(r => { r.style.transform = ''; });
+      if (to !== from) {
+        box.insertBefore(row, to > from ? rows[to].nextSibling : rows[to]);
+        const order = [...box.querySelectorAll('.lrow')].map(r => r.dataset.t), ls = getLists();
+        saveLists(order.map(t => ls.find(l => l.t === t)).filter(Boolean).concat(ls.filter(l => !order.includes(l.t))));
+        const c = $('inv_card'); if (c) c.innerHTML = invCardHtml();
+        render(true);
+      }
+    }, 170);
   };
-  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('pointermove', move, {passive: false}); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 });
 
 // ---- 行を左にスワイプして削除 ----
@@ -1130,7 +1187,9 @@ document.addEventListener('click', async ev => {
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
   if (a === 'add') { addSheet(); return; }
-  if (a === 'lists') { listsSheet(); return; }
+  if (a === 'l_hide') { const t = el.dataset.t; let sh = shown(); if (sh.length < 2 || !sh.includes(t)) return; sh = sh.filter(x => x !== t); setShown(sh); if (t === token) activate(sh[0]); render(true); toast(`“${listName(t)}” hidden. Tap the title to show it again`); return; }
+  if (a === 'l_add') { newListSheet(); return; }
+  if (a === 'lists') { invTo = token; listsSheet(); return; }
   if (a === 'c_to') { chatTo = el.dataset.v; render(); $('msg').focus(); return; }
   if (a === 'c_list') { chatTo = 'list'; switchTo(el.dataset.t, 'talk'); return; }
   if (a === 'c_mdel') { store.set('kl_memos', JSON.stringify(getMemos().filter(m=>m.at!==el.dataset.at))); render(); return; }
@@ -1149,7 +1208,7 @@ document.addEventListener('click', async ev => {
   if (a === 'l_unarm') { armed = null; clearTimeout(armTimer); listsSheet(); return; }
   if (a === 'l_leave') {                                 // リストを自分の端末から外す（2回押し）
     const t = el.dataset.t;
-    if (armed !== 'lleave:' + t) { armed = 'lleave:' + t; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; if ($('l_new')) listsSheet(); }, 6000); listsSheet(); return; }
+    if (armed !== 'lleave:' + t) { armed = 'lleave:' + t; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; if ($('inv_card')) listsSheet(); }, 6000); listsSheet(); return; }
     armed = null; clearTimeout(armTimer);
     if (t === token) { leave(); if (token && $('app') && !$('app').classList.contains('hide')) { /* 残りのリストに切り替わった */ } return; }
     forgetList(t); store.del('kl_cache_' + t); store.del('kl_ph_' + t); delete others[t]; if (pid()) leftLocally(t);
@@ -1178,10 +1237,10 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `“${i.name}” added to Stock`); return; }
-  if (a === 'st_pick') { const n = el.dataset.n; const inp = $('st_name'); if (inp) inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock`); return; }
+  if (a === 'st_pick') { const n = el.dataset.n; const inp = $('st_name'); if (inp) inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock` + (shown().length > 1 ? ' · ' + listName(token) : '')); return; }
   if (a === 'st_add') {
     const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('Enter a name'); return; }
-    inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock`); return;
+    inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock` + (shown().length > 1 ? ' · ' + listName(token) : '')); return;
   }
   if (a === 'st_inc' || a === 'st_dec') {
     const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return;
@@ -1232,11 +1291,11 @@ document.addEventListener('click', async ev => {
   if (a === 'send') { sendMsg(); return; }
   if (a === 's_name') { const v = $('s_me').value.trim().slice(0,20); if (!v) { toast('Enter your name'); return; } me = v; store.set('kl_name', me); toast('Saved'); render(); if (pid()) rpc('profile_set_name', {p_code: pid(), p_name: me}).catch(()=>{}); return; }
   if (a === 's_copy') {
-    const u = inviteUrl();
+    const u = inviteUrl(el.dataset.t);
     try{ await navigator.clipboard.writeText(u); toast('Copied'); }
     catch(e){
       const i = $('s_link');
-      if (i && i.offsetParent) { i.focus(); i.select(); toast('Link selected. Copy it'); }
+      if (i && i.offsetParent && i.value === u && !$('inv_card')) { i.focus(); i.select(); toast('Link selected. Copy it'); }
       else { const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); toast(ok ? 'Copied' : 'Open Settings to copy the link'); }
     }
     return;
@@ -1247,7 +1306,7 @@ document.addEventListener('click', async ev => {
     catch(e){ const ta = document.createElement('textarea'); ta.value = u; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); toast(ok ? 'Copied' : 'Could not copy'); }
     return;
   }
-  if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl()}); }catch(e){} return; }
+  if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl(el.dataset.t)}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
   if (a === 's_rename') {
     const v = ($('s_house').value||'').trim().slice(0,40); if (!v) { toast('Enter a list name'); return; }
