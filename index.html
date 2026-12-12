@@ -250,6 +250,8 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .skq b.q1{color:#ff5a4f}
 .skq b.q0{color:#ff6fa5}
 .sknm{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;padding:2px 0}
+.sknm .emo{flex:none;width:46px;height:46px;font-size:34px;line-height:46px;text-align:center}
+.sknm .emo img,.sknm .emo .noemo{width:46px;height:46px;border-radius:10px;object-fit:cover;display:block;margin:0}
 .skdel{display:block;margin:8px auto 4px;padding:9px 16px;border-radius:999px;border:1px solid #8a4a44;background:transparent;color:#e39a92;font:inherit;font-size:14px}
 .sgrp{margin:0 0 14px}
 .sgrp .lhead{color:var(--ink)}
@@ -266,6 +268,12 @@ input[type=text]:focus{padding-right:42px}
 .lcap span{display:inline-block;width:50px;text-align:center;margin-left:1px}
 .lrow .linv{flex:none;height:30px;padding:0 12px;margin-right:8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:transparent;font:inherit;font-size:13px;font-weight:700}
 #inv_card.flash{animation:card-flash .9s ease-out}
+.linvp{padding:12px 14px 14px;border-top:1px solid var(--line);background:#191817}
+.linvp .glab:first-child{margin-top:0}
+.linvp p{font-size:13px;color:var(--sub);margin:8px 0 0}
+.linv i{display:inline-block;width:6px;height:6px;margin:0 0 3px 7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.linv.on{background:var(--accent,#f26b35);color:#fff}
+.linv.on i{transform:rotate(-135deg);margin-bottom:-1px}
 @keyframes card-flash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 2px transparent}}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
@@ -412,7 +420,7 @@ input[type=text]:focus{padding-right:42px}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.111'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.113'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -439,7 +447,7 @@ const CATALOG = {
         ['🥩','鶏ひき肉'],['🥩','合いびき肉'],['🥩','牛こま'],['🥩','牛ステーキ'],['🌭','ウインナー'],['🥓','ベーコン'],['🍖','ハム'],
         ['🐟','鮭'],['🐟','さば'],['🐟','あじ'],['🐟','さんま'],['🐟','ぶり'],['🐟','たら'],['🍣','刺身'],['🦐','えび'],['🦑','いか'],['🐙','たこ'],['🐚','あさり'],['🐟','しらす']],
   deli:[['🍱','お弁当'],['🍙','おにぎり'],['🥗','サラダ'],['🍤','天ぷら'],['🍗','からあげ'],['🥟','餃子'],['🥟','シュウマイ'],['🍢','おでん'],
-        ['🧊','冷凍うどん'],['🧊','冷凍チャーハン'],['🧊','冷凍野菜'],['🧊','冷凍餃子'],['🍦','アイス'],['🍕','ピザ'],['🧆','コロッケ'],['🥡','豆腐'],['🥡','油揚げ'],['🥡','納豆'],['🥡','こんにゃく']],
+        ['🧊','冷凍うどん'],['🧊','冷凍チャーハン'],['🧊','冷凍野菜'],['🧊','冷凍餃子'],['🍦','アイス'],['🍕','ピザ'],['🧆','コロッケ'],['🥡','豆腐'],['🥡','湯葉'],['🥡','油揚げ'],['🥡','納豆'],['🥡','こんにゃく']],
   dairy:[['🥛','牛乳'],['🥛','豆乳'],['🥚','卵'],['🧈','バター'],['🧀','チーズ'],['🧀','スライスチーズ'],['🧀','ピザ用チーズ'],['🥣','ヨーグルト'],['🥛','生クリーム'],['🧈','マーガリン']],
   staple:[['🍞','食パン'],['🥐','パン'],['🍚','お米'],['🍜','ラーメン'],['🍝','パスタ'],['🍜','うどん'],['🍜','そば'],['🍜','焼きそば'],['🥣','シリアル'],['🍘','もち'],['🌾','小麦粉'],['🌾','パン粉'],['🌾','片栗粉']],
   season:[['🧂','塩'],['🍬','砂糖'],['🫙','しょうゆ'],['🫙','みそ'],['🫙','みりん'],['🫙','料理酒'],['🫙','酢'],['🫒','オリーブオイル'],['🫗','サラダ油'],['🫗','ごま油'],
@@ -453,7 +461,7 @@ const CATALOG = {
 const YOMI = {
   '白菜':'はくさい','ほうれん草':'ほうれんそう','小松菜':'こまつな','玉ねぎ':'たまねぎ','大根':'だいこん','大葉':'おおば','枝豆':'えだまめ',
   '豚バラ':'ぶたばら','豚こま':'ぶたこま','豚ロース':'ぶたろーす','豚ひき肉':'ぶたひきにく','鶏もも':'とりもも','鶏むね':'とりむね','手羽先':'てばさき','鶏ひき肉':'とりひきにく','合いびき肉':'あいびきにく','牛こま':'ぎゅうこま','牛ステーキ':'ぎゅうすてーき','鮭':'さけ','刺身':'さしみ',
-  'お弁当':'おべんとう','天ぷら':'てんぷら','餃子':'ぎょうざ','冷凍うどん':'れいとううどん','冷凍チャーハン':'れいとうちゃーはん','冷凍野菜':'れいとうやさい','冷凍餃子':'れいとうぎょうざ','豆腐':'とうふ','油揚げ':'あぶらあげ','納豆':'なっとう',
+  'お弁当':'おべんとう','天ぷら':'てんぷら','餃子':'ぎょうざ','冷凍うどん':'れいとううどん','冷凍チャーハン':'れいとうちゃーはん','冷凍野菜':'れいとうやさい','冷凍餃子':'れいとうぎょうざ','豆腐':'とうふ','湯葉':'ゆば','油揚げ':'あぶらあげ','納豆':'なっとう',
   '牛乳':'ぎゅうにゅう','豆乳':'とうにゅう','卵':'たまご','ピザ用チーズ':'ぴざようちーず','生クリーム':'なまくりーむ',
   '食パン':'しょくぱん','お米':'おこめ','焼きそば':'やきそば','小麦粉':'こむぎこ','パン粉':'ぱんこ','片栗粉':'かたくりこ',
   '塩':'しお','砂糖':'さとう','料理酒':'りょうりしゅ','酢':'す','サラダ油':'さらだあぶら','ごま油':'ごまあぶら','だしの素':'だしのもと','鶏がらスープの素':'とりがらすーぷのもと',
@@ -590,9 +598,8 @@ function listsSheet(){
   if (cur) for (const l of ls) if (l.t === token && !l.name) l.name = cur; // 作った直後は名前がまだ保存されていないことがある
   openSheet(`<div class="sh"><b>My groups</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      ${ls.length > 1 ? '<div class="lcap"><span>Show</span></div>' : ''}<div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'group')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="linv" data-act="l_invite" data-t="${l.t}" aria-label="Invite to ${esc(l.name||'group')}">Invite</button><button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'group')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New group</button></div>
-      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. ' : ''}Invite shows the link and QR code for that group. 🗑 removes a group from your devices only. It stays for the other members.</p>
-      <div class="card" id="inv_card">${invCardHtml()}</div>
+      ${ls.length > 1 ? '<div class="lcap"><span>Show</span></div>' : ''}<div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'group')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="linv${l.t===invTo?' on':''}" data-act="l_invite" data-t="${l.t}" aria-expanded="${l.t===invTo}" aria-label="Invite to ${esc(l.name||'group')}: name, members, link and QR code">Invite<i></i></button><button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'group')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>${l.t === invTo ? `<div class="linvp" id="inv_card">${invCardHtml()}</div>` : ''}`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New group</button></div>
+      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. ' : ''}Invite opens the name, members, link and QR code of that group. 🗑 removes a group from your devices only. It stays for the other members.</p>
     </div>`);
   $('sheet').classList.add('tall');
 }
@@ -707,15 +714,12 @@ function putTokenInUrl(){
 let invTo = null;   // My lists の「Invite to」で選んでいるリスト
 // My groups の下の「グループのこと」：選んだグループの名前・メンバー・招待を1か所で
 function invCardHtml(){
-  const ls = getLists(); if (!ls.some(l => l.t === invTo)) invTo = token;
+  const ls = getLists(); if (!ls.some(l => l.t === invTo)) return '';
   const nm = l => esc(l.name || (l.t ? listName(l.t) : '') || '(no name)');
   const cur = ls.find(l => l.t === invTo) || {t: invTo};
   const st = stateOf(invTo);
   if (!st) rpc('get_state', {p_token: invTo}).then(x => { others[invTo] = x; const c = $('inv_card'); if (c && !(document.activeElement && document.activeElement.id === 'g_name')) c.innerHTML = invCardHtml(); }).catch(()=>{});
-  const head = ls.length > 1
-    ? `<h2 class="invh">Group <span class="invsel"><select id="inv_to" aria-label="Group to show">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
-    : `<h2>Group “${nm(ls[0] || {})}”</h2>`;
-  return `${head}
+  return `
         <label class="glab" for="g_name">Name</label>
         <div class="line"><input type="text" id="g_name" maxlength="40" value="${nm(cur)}" autocomplete="off"><button class="btn" data-act="g_rename" data-t="${invTo}">Save</button></div>
         <p style="margin-top:6px">Changes the name for every member.</p>
@@ -967,7 +971,7 @@ function leave(msg){
 /* ---------- 表示 ---------- */
 const catOf = i => CAT_MAP[i.category] ? i.category : 'other';
 // 写真がある品物（img/ に置いたフリー写真。出典は CREDITS.md）
-const PHOTO = {'さつまいも':'satsumaimo','りんご':'apple','バナナ':'banana','キャベツ':'cabbage','トマト':'tomato','ミニトマト':'cherrytomato','食パン':'shokupan','きゅうり':'cucumber1','卵':'egg','玉ねぎ':'onion','レモン':'lemon','みかん':'mikan','いちご':'strawberry','キウイ':'kiwi','アボカド':'avocado','レタス':'lettuce','なす':'eggplant','ブロッコリー':'broccoli','とうもろこし':'corn','しょうが':'ginger','にんにく':'garlic','ピザ':'pizza'};
+const PHOTO = {'さつまいも':'satsumaimo','湯葉':'yuba','ゆば':'yuba','りんご':'apple','バナナ':'banana','キャベツ':'cabbage','トマト':'tomato','ミニトマト':'cherrytomato','食パン':'shokupan','きゅうり':'cucumber1','卵':'egg','玉ねぎ':'onion','レモン':'lemon','みかん':'mikan','いちご':'strawberry','キウイ':'kiwi','アボカド':'avocado','レタス':'lettuce','なす':'eggplant','ブロッコリー':'broccoli','とうもろこし':'corn','しょうが':'ginger','にんにく':'garlic','ピザ':'pizza'};
 for (const n of Object.keys(PHOTO)) { const k = kana(n); if (!PHOTO[k]) PHOTO[k] = PHOTO[n]; }
 let photos = {}, photosAt;
 const picHtml = (name, emoji) => { const u = (picPhotos || photos)[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
@@ -1480,6 +1484,7 @@ function arm(key){ armed = key; clearTimeout(armTimer); armTimer = setTimeout(()
 // ---- リスト切り替えの画面：≡ をドラッグして並び替え ----
 document.addEventListener('pointerdown', ev => {
   const h = ev.target.closest && ev.target.closest('.lrow .drag'); if (!h) return;
+  { const pnl = $('inv_card'); if (pnl) { invTo = ''; pnl.remove(); document.querySelectorAll('.linv.on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }); } }   // 並び替えの間は、開いている招待の枠を閉じる
   const row = h.closest('.lrow'), box = row.parentNode, rows = [...box.querySelectorAll('.lrow')]; ev.preventDefault();
   const from = rows.indexOf(row), n = rows.length, H = row.getBoundingClientRect().height, y0 = ev.clientY;
   let to = from, done = false;
@@ -1504,7 +1509,6 @@ document.addEventListener('pointerdown', ev => {
         box.insertBefore(row, to > from ? rows[to].nextSibling : rows[to]);
         const order = [...box.querySelectorAll('.lrow')].map(r => r.dataset.t), ls = getLists();
         saveLists(order.map(t => ls.find(l => l.t === t)).filter(Boolean).concat(ls.filter(l => !order.includes(l.t))));
-        const c = $('inv_card'); if (c) c.innerHTML = invCardHtml();
         render(true);
       }
     }, 170);
@@ -1603,13 +1607,15 @@ document.addEventListener('click', async ev => {
   if (a === 'add') { { const sh = shown(); if (sh.length > 1 && sh[0] !== token) activate(sh[0]); }   // 下の＋は、いつも一番上のグループから始める（前に選んだ別のグループが残らない）
     if (tab !== 'list') { tab = 'list'; armed = null; render(); $('main').scrollTop = 0; } addSheet(); return; }   // ＋は List に足すボタン。ほかの画面で押したら、後ろも List に切り替える
   if (a === 'l_fold') { const t = el.dataset.t; lfold.has(t) ? lfold.delete(t) : lfold.add(t); render(true); placeCaps(); return; }
-  if (a === 'l_invite') {                                // その行のグループの「名前・メンバー・招待」を下に出して、そこへ動く
-    invTo = el.dataset.t; const c = $('inv_card'); if (!c) return;
-    c.innerHTML = invCardHtml(); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
-    const q = c.querySelector('.qr'); (q || c).scrollIntoView({behavior: 'smooth', block: 'center'}); return;
+  if (a === 'l_invite') {                                // その行のすぐ下に「名前・メンバー・招待」を開く／もう一度で閉じる（開くのは1つだけ）
+    invTo = invTo === el.dataset.t ? '' : el.dataset.t;
+    const sb = document.querySelector('#sheet .sb'), y = sb ? sb.scrollTop : 0;
+    listsSheet(); const sb2 = document.querySelector('#sheet .sb'); if (sb2) sb2.scrollTop = y;
+    const c = $('inv_card'); if (c) { c.classList.add('flash'); const r = c.previousElementSibling || c; r.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    return;
   }
   if (a === 'l_add') { newListSheet(); return; }
-  if (a === 'lists') { invTo = token; listsSheet(); return; }
+  if (a === 'lists') { invTo = getLists().length > 1 ? '' : token; listsSheet(); return; }   // グループが1つなら最初から開いておく。2つ以上なら一覧だけ見せる
   if (a === 'c_to') { chatTo = el.dataset.v; render(); $('msg').focus(); return; }
   if (a === 'c_list') { chatTo = 'list'; switchTo(el.dataset.t, 'talk'); return; }
   if (a === 'c_mdel') { store.set('kl_memos', JSON.stringify(getMemos().filter(m=>m.at!==el.dataset.at))); render(); return; }
