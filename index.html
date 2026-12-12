@@ -78,7 +78,10 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row .low{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--warn);font-size:12px;vertical-align:2px}
 .row .stp{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1}
 .row .stp:disabled{opacity:.35}
-.row .sq{flex:none;min-width:22px;text-align:center;font-size:18px;font-weight:700}
+.scap{height:16px;margin:2px 0 2px;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--sub);line-height:16px;pointer-events:none}
+.scap span{display:inline-block}
+.lhead + .scap{margin-top:-25px;margin-bottom:9px}
+.row .sq{flex:none;min-width:24px;text-align:center;font-size:18px;font-weight:700}
 .row.zero .sq{color:var(--warn)}
 .row .ed.mm.onl{opacity:.55;border-style:dashed}
 .row.srow .ed.mm:not(.onl){border-color:var(--accent);color:var(--accent)}
@@ -103,6 +106,8 @@ nav .in{max-width:640px;height:56px;margin:0 auto;display:grid;grid-template-col
 nav button.tab{width:100%;padding:6px 0;font-size:12px;color:var(--sub)}
 nav button.tab .ic{display:block;font-size:22px}
 nav button.tab.on{color:var(--accent);font-weight:700}
+.xbtn.gear{font-size:19px;border-color:transparent;background:transparent}
+.xbtn.gear.hide{display:none}
 nav button.add{flex:none;width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:32px;line-height:1;margin:-22px 4px 0;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #composer{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;display:none}
 #composer .in{max-width:616px;margin:0 auto;display:flex;gap:8px}
@@ -178,6 +183,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .lrow.dragging .drag{cursor:grabbing;color:var(--ink)}
 .laddrow{display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px 0 13px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--accent,#f26b35);font:inherit;font-size:16px;font-weight:700;text-align:left}
 .laddrow .pl{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+.row.srow .ed.tr{margin-left:0}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
 .ltag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;line-height:19px}
@@ -191,7 +197,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .lrow .ck{width:20px;color:var(--accent);font-weight:700}
 .grp{margin:18px 4px 8px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.4px}
 .grp:first-child{margin-top:4px}
-#title{cursor:pointer;min-width:0;box-sizing:border-box;padding-right:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#title{cursor:pointer;min-width:0;flex:0 1 auto;max-width:40%;margin-right:auto;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrow{position:relative;min-height:36px}
 #scr{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:17px;font-weight:700;color:var(--ink);pointer-events:none;letter-spacing:.3px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -220,7 +226,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="Switch list">BuyMemoZ</h1><span id="scr" aria-live="polite">List</span><span id="dot" class="dot" role="status">Offline</span><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="Back to list">✕</button></div>
+    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="Switch list">BuyMemoZ</h1><span id="scr" aria-live="polite">List</span><span id="dot" class="dot" role="status">Offline</span><button id="gear" class="xbtn gear" data-act="tab" data-t="set" aria-label="Settings">⚙️</button><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="Close settings">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">Category</button>
       <button data-act="view" data-v="pri">Priority</button>
@@ -233,11 +239,11 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
   </div></div>
   <button id="bought" class="hide" data-act="clear_now" aria-label="Clear bought items"></button>
   <nav><div class="in">
+    <button class="tab" data-act="tab" data-t="list"><span class="ic">📝</span>List</button>
     <button class="tab" data-act="tab" data-t="stock"><span class="ic">📦</span>Stock</button>
-    <button class="tab" data-act="tab" data-t="hist"><span class="ic">🕘</span>History</button>
     <button class="add" data-act="add" aria-label="Add item">＋</button>
+    <button class="tab" data-act="tab" data-t="hist"><span class="ic">🕘</span>History</button>
     <button class="tab" data-act="tab" data-t="talk"><span class="ic">💬</span>Chat</button>
-    <button class="tab" data-act="tab" data-t="set"><span class="ic">⚙️</span>Settings</button>
   </div></nav>
 </div>
 <div id="back"><div id="sheet"></div></div>
@@ -249,7 +255,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.59'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.61'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -797,7 +803,7 @@ function render(force){
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
-  $('xbtn').classList.toggle('hide', tab === 'list');
+  $('xbtn').classList.toggle('hide', tab !== 'set'); $('gear').classList.toggle('hide', tab === 'set');   // 右上：ふだんは ⚙、Settings を開いている間は ✕
   $('scr').textContent = ({list:'List', stock:'Stock', hist:'History', talk:'Chat', set:'Settings'})[tab] || '';
   { const nd = tab === 'list' ? shown().reduce((n,t)=>{ const st = stateOf(t); return n + (st ? st.items.filter(i=>i.done).length : 0); }, 0) : 0; const fb = $('bought'); fb.classList.toggle('hide', !nd); if (nd) fb.innerHTML = `🛒 Bought <b>${nd}</b>`; }
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
@@ -808,6 +814,7 @@ function render(force){
   else if (tab === 'talk' || tab === 'hist') { const n = state.events.length + (chatTo==='me' ? 1000 + getMemos().length : 0); m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) m.scrollTop = m.scrollHeight; render._n = n; }
   else if (tab === 'stock') {
     if ($('st_body')) $('st_body').innerHTML = stockBody(); else m.innerHTML = stockHtml();
+    placeCaps();
   }
   else if (!(render._tab === 'set' && document.activeElement && document.activeElement.tagName === 'INPUT' && m.contains(document.activeElement))) m.innerHTML = setHtml(); // 名前を打っている最中は作り直さない
   render._tab = tab;
@@ -971,6 +978,14 @@ function stockBody(){
   if (sh.length > 1) return h + sh.map(t => lheadHtml(t) + (withList(t, () => stockRows(q, true)) ?? `<p class="lempty">Loading…</p>`)).join('');
   return h + stockRows(q, false);
 }
+// 「Left」（残りの数）の小さな見出しを、数字の列の真上に置く
+function placeCaps(){
+  for (const c of document.querySelectorAll('#st_body .scap')) {
+    const sp = c.firstElementChild, sq = c.nextElementSibling && c.nextElementSibling.querySelector('.sq'); if (!sp || !sq) continue;
+    const a = sq.getBoundingClientRect(), b = c.getBoundingClientRect();
+    sp.style.marginLeft = Math.max(0, Math.round(a.left + a.width / 2 - b.left - sp.offsetWidth / 2)) + 'px';
+  }
+}
 function stockRows(q, multi){
   const all = state.stock || [];
   const rank = x => x.qty === 0 ? 0 : x.qty === 1 ? 1 : 2;
@@ -980,7 +995,7 @@ function stockRows(q, multi){
   let h = '';
   if (!all.length && !q) return multi ? `<p class="lempty">Nothing in Stock.</p>` : h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
   if (!st.length) return multi ? `<p class="lempty">${q ? 'No match.' : 'Nothing in Stock.'}</p>` : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
-  h += `<div class="sec flat">` + st.map(x => {
+  h += `<div class="scap"><span>Left</span></div><div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || ((CAT_OF[x.name] || CAT_OF[kana(x.name)]) && CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]] ? CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]].e : NOEMO))}</span>
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
@@ -1244,7 +1259,9 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'st_inc' || a === 'st_dec') {
     const x = (state.stock||[]).find(v=>v.id===el.dataset.id); if (!x) return;
-    const d = a === 'st_inc' ? 1 : -1; const was = x.qty; x.qty = Math.max(0, x.qty + d); render();
+    const d = a === 'st_inc' ? 1 : -1; const was = x.qty;
+    if (d > 0 && was >= 99) { toast('Max 99'); return; }
+    x.qty = Math.max(0, x.qty + d); render();
     const empty = was > 0 && x.qty === 0, nm = x.name;
     await act('stock_change', {p_name:nm, p_delta:d});
     // 使い切ったら、買うものリストに自動で入れる
@@ -1324,7 +1341,7 @@ async function sendMsg(){
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
-document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') { if ($('st_body')) $('st_body').innerHTML = stockBody(); } });
+document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') { if ($('st_body')) { $('st_body').innerHTML = stockBody(); placeCaps(); } } });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
   if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
