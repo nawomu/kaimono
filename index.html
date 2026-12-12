@@ -152,7 +152,21 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .ev.msg .bub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:85%;white-space:pre-wrap;word-break:break-word}
 .ev.msg.me .bub{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .ev .tm{font-size:11px;color:var(--sub);margin:2px 6px 0;text-align:right}
-.lrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;font-size:17px;border-top:1px solid var(--line)}
+.lrow{display:flex;align-items:center;gap:2px;width:100%;border-top:1px solid var(--line)}
+.lrow .ckb{flex:none;width:52px;height:50px;position:relative}
+.lrow .ckb::before{content:'';position:absolute;left:14px;top:13px;width:22px;height:22px;border-radius:50%;border:2px solid var(--sub);box-sizing:border-box}
+.lrow .ckb.on::before{border-color:var(--accent)}
+.lrow .ckb.on::after{content:'';position:absolute;left:20px;top:19px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.lrow .lnm{flex:1;min-width:0;text-align:left;padding:13px 12px 13px 2px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .ltr{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,138,128,.5);font-size:17px;line-height:1;margin:0 4px}
+.lrow .drag{flex:none;width:44px;height:50px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--sub);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lrow.dragging{background:var(--soft);position:relative;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.ltag{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;line-height:19px;vertical-align:1px}
+.lhead{display:block;width:100%;text-align:left;margin:14px 0 6px;padding:2px 6px;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+.lhead:first-child{margin-top:2px}
+.lhead.on{color:var(--accent)}
+.lhead.on::after{content:' ●';font-size:9px;vertical-align:2px}
+.lempty{margin:0 6px 8px;color:var(--sub);font-size:14px}
 .lrow:first-child{border-top:0}
 .lrow .ck{width:20px;color:var(--accent);font-weight:700}
 .grp{margin:18px 4px 8px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.4px}
@@ -215,7 +229,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.56'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.57'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -326,17 +340,71 @@ function rememberList(t, name){
   else { a.push({t:t, name:name||''}); saveLists(a); }
 }
 function forgetList(t){ saveLists(getLists().filter(l=>l.t!==t)); }
+/* ---------- 複数のリストをまとめて表示 ----------
+   kl_show = List 画面に並べるリスト（2つ以上で「まとめ表示」）。
+   token   = 今さわっているリスト。＋・Stock・History・Chat・Settings はこのリストが相手。
+   ほかのリストの行をさわると、そのリストが「今さわっているリスト」に入れ替わる（activate）。 */
+let others = {};          // token -> 今さわっていないリストの中身
+let picPhotos = null;     // まとめ表示で、行を描いている間だけ「そのリストの写真」を差す
+function shown(){
+  const all = getLists().map(l => l.t); let a = [];
+  try{ a = JSON.parse(store.get('kl_show') || '[]'); }catch(e){}
+  a = all.filter(t => Array.isArray(a) && a.includes(t));
+  return (token && a.includes(token) && a.length > 1) ? a : (token ? [token] : []);
+}
+function setShown(a){ store.set('kl_show', JSON.stringify(a)); }
+function cachedState(t){ try{ const c = JSON.parse(store.get('kl_cache_' + t) || 'null'); return c && c.items ? c : null; }catch(e){ return null; } }
+function cachedPhotos(t){ try{ return JSON.parse(store.get('kl_ph_' + t) || '{}') || {}; }catch(e){ return {}; } }
+function stateOf(t){ return t === token ? state : (others[t] || cachedState(t)); }
+function activate(t){
+  if (!t || t === token) return;
+  others[token] = state;
+  state = others[t] || cachedState(t) || {household:{name:(getLists().find(l=>l.t===t)||{}).name || ''}, items:[], events:[], stock:[]};
+  delete others[t];
+  token = t; store.set('kl_token', t); putTokenInUrl();
+  photos = cachedPhotos(t); photosAt = undefined; armed = null; lastJson = '';
+  subscribe(); render(); refresh();
+}
+// ほかのリストの中身で一時的に描く（まとめ表示の Stock・History 用）
+function withList(t, fn){
+  if (t === token) { rowList = t; try{ return fn(); } finally { rowList = ''; } }
+  const st = stateOf(t); if (!st) return null;
+  const keep = state; state = st; rowList = t; picPhotos = cachedPhotos(t);
+  try{ return fn(); } finally { state = keep; rowList = ''; picPhotos = null; }
+}
+function listName(t){ const st = stateOf(t); return (st && st.household && st.household.name) || (getLists().find(l=>l.t===t)||{}).name || '(no name)'; }
+function lheadHtml(t){ return `<button class="lhead${t===token?' on':''}" data-act="l_focus" data-l="${t}">${esc(listName(t))}</button>`; }
+let othersBusy = false;
+async function refreshOthers(){
+  if (othersBusy) return; othersBusy = true;
+  try{
+    let changed = false;
+    for (const t of shown()) {
+      if (t === token) continue;
+      try{
+        const st = await rpc('get_state', {p_token: t});
+        if (t === token) continue;                      // 待っている間に、このリストに入れ替わった
+        const j = JSON.stringify(st);
+        if (j !== JSON.stringify(others[t] || null)) { others[t] = st; store.set('kl_cache_' + t, j); rememberList(t, st.household && st.household.name); changed = true; }
+      }catch(e){
+        if (String(e && e.message).includes('invalid_token')) { forgetList(t); delete others[t]; changed = true; }
+      }
+    }
+    if (changed) render();
+  }finally{ othersBusy = false; }
+}
 function switchTo(t, keepTab){
   token = t; tab = keepTab || 'list'; armed = null; collapsed = new Set();
   closeSheet(); start();
 }
 function listsSheet(){
-  const ls = getLists();
+  const ls = getLists(), sh = shown();
   const cur = state.household && state.household.name;
   if (cur) for (const l of ls) if (l.t === token && !l.name) l.name = cur; // 作った直後は名前がまだ保存されていないことがある
-  openSheet(`<div class="sh"><b>Switch list</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sh"><b>My lists</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      <div class="sec" style="margin-bottom:16px">${ls.map(l=>`<button class="lrow" data-act="l_pick" data-t="${l.t}"><span class="ck">${l.t===token?'✓':''}</span><span>${esc(l.name||'(no name)')}</span></button>`).join('')}</div>
+      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'list')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'list')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}</div>
+      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that list. Tap the circles to show several lists together. Drag ≡ to reorder. ' : ''}🗑 removes a list from your devices only. It stays for the other members.</p>
       <div class="card"><h2>Invite to “${esc((ls.find(l=>l.t===token)||{}).name||'this list')}”</h2>${inviteBtns()}
         <div class="qr" data-qr="${esc(inviteUrl())}"></div>
         <p>Send this link to family, or let them scan the QR code. For your own other device, use Settings → My devices.</p></div>
@@ -367,18 +435,19 @@ async function syncProfile(force){
       if (!getLists().length) return null;            // まだ何も使っていない端末ではキーを作らない
       code = await rpc('create_profile', {p_name: me || ''}); store.set('kl_pid', code); store.del('kl_synced');
     }
-    const left = jset('kl_left');
+    const left = jset('kl_left'), sent = new Set();
     for (const t of [...left]) {                       // この端末で抜けたリストをサーバーにも伝える
-      try{ await rpc('profile_remove_list', {p_code: code, p_token: t}); left.delete(t); }
-      catch(e){ if (String(e && e.message).includes('invalid_token')) left.delete(t); }
+      try{ await rpc('profile_remove_list', {p_code: code, p_token: t}); left.delete(t); sent.add(t); }
+      catch(e){ if (String(e && e.message).includes('invalid_token')) { left.delete(t); sent.add(t); } }
     }
+    { const now = jset('kl_left'); for (const t of [...now]) if (!left.has(t) && !sent.has(t)) left.add(t); for (const t of sent) left.delete(t); }
     store.set('kl_left', JSON.stringify([...left]));
     const p = await rpc('get_profile', {p_code: code});
     const server = new Map((p.lists||[]).map(l => [String(l.t).toLowerCase(), l.name || '']));
     const known = jset('kl_synced');
     let changed = false, lostCurrent = false;
     for (const [t, name] of server) {                  // サーバーにあって、この端末にない → 足す
-      if (left.has(t)) continue;
+      if (left.has(t) || jset('kl_left').has(t)) continue;   // 取り直しの途中で外したリストを、戻さない
       if (!getLists().some(l => l.t === t)) { rememberList(t, name); changed = true; }
     }
     for (const l of getLists()) {
@@ -399,6 +468,7 @@ async function syncProfile(force){
   }finally{ syncing = false; }
 }
 async function syncAndApply(force){
+  if (force && syncing) { setTimeout(() => syncAndApply(true), 1500); return null; }   // 取り直しの最中なら、終わってからもう一度
   const r = await syncProfile(force); if (!r) return r;
   if (r.lostCurrent) {
     const rest = getLists();
@@ -548,10 +618,11 @@ function start(){
   try{ photos = JSON.parse(store.get('kl_ph_'+token) || '{}') || {}; }catch(e){ photos = {}; }
   try{ const c = JSON.parse(store.get('kl_cache_'+token) || 'null'); if (c && c.items) { state = c; } }catch(e){}
   lastJson = ''; render();
-  refresh(); checkUpdate(); syncAndApply(true);
+  delete others[token];
+  refresh(); checkUpdate(); syncAndApply(true); refreshOthers();
   subscribe();
   clearInterval(timer);
-  timer = setInterval(()=>{ if (!document.hidden) refresh(); }, 30000);
+  timer = setInterval(()=>{ if (!document.hidden) { refresh(); refreshOthers(); } }, 30000);
 }
 function subscribe(){
   try{
@@ -671,22 +742,22 @@ const catOf = i => CAT_MAP[i.category] ? i.category : 'other';
 const PHOTO = {'りんご':'apple','バナナ':'banana','キャベツ':'cabbage','トマト':'tomato','ミニトマト':'cherrytomato'};
 for (const n of Object.keys(PHOTO)) { const k = kana(n); if (!PHOTO[k]) PHOTO[k] = PHOTO[n]; }
 let photos = {}, photosAt;
-const picHtml = (name, emoji) => { const u = photos[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
+const picHtml = (name, emoji) => { const u = (picPhotos || photos)[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
 const emoOf = i => EMO[i.name] || EMO[kana(i.name)] || CAT_MAP[catOf(i)].e;
 const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
 const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
 
 function render(force){
-  const j = JSON.stringify(state) + '|' + Object.keys(photos).length + '|' + chatTo + '|' + (tab==='talk' ? store.get('kl_memos') + store.get('kl_lists') : '') + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'');
+  const j = JSON.stringify(state) + '|' + Object.keys(photos).length + '|' + chatTo + '|' + (tab==='talk' ? store.get('kl_memos') + store.get('kl_lists') : '') + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'') + '|' + (store.get('kl_show')||'') + '|' + token + '|' + (shown().length > 1 ? JSON.stringify(others) : '');
   if (!force && j === lastJson) return;
   lastJson = j;
-  $('title').textContent = ((state.household && state.household.name) || APP_NAME) + ' ▾';
+  { const n = shown().length; $('title').textContent = ((tab === 'list' || tab === 'stock' || tab === 'hist') && n > 1 ? n + ' lists' : ((state.household && state.household.name) || APP_NAME)) + ' ▾'; }
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
   $('xbtn').classList.toggle('hide', tab === 'list');
   $('scr').textContent = ({list:'List', stock:'Stock', hist:'History', talk:'Chat', set:'Settings'})[tab] || '';
-  { const nd = tab === 'list' ? state.items.filter(i=>i.done).length : 0; const fb = $('bought'); fb.classList.toggle('hide', !nd); if (nd) fb.innerHTML = `🛒 Bought <b>${nd}</b>`; }
+  { const nd = tab === 'list' ? shown().reduce((n,t)=>{ const st = stateOf(t); return n + (st ? st.items.filter(i=>i.done).length : 0); }, 0) : 0; const fb = $('bought'); fb.classList.toggle('hide', !nd); if (nd) fb.innerHTML = `🛒 Bought <b>${nd}</b>`; }
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
   if (tab === 'talk') drawChatTo();
   document.body.classList.toggle('talk', tab === 'talk');
@@ -699,22 +770,24 @@ function render(force){
   else if (!(render._tab === 'set' && document.activeElement && document.activeElement.tagName === 'INPUT' && m.contains(document.activeElement))) m.innerHTML = setHtml(); // 名前を打っている最中は作り直さない
   render._tab = tab;
 }
+let rowStock = null, rowList = '';
 function rowHtml(i){
   const meta = [];
   if (i.done && i.note) meta.push(esc(i.note));
   if (/^https?:\/\//i.test(i.url||'')) meta.push(`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="link">Open link</a>`);
   if (i.done && i.done_by) meta.push(esc(i.done_by) + ' bought');
   const memo = (i.done || !i.note) ? '' : `<br><button class="memo has" data-act="memo" data-id="${i.id}" aria-label="${esc(i.name)} memo">${esc(i.note)}</button>`;
-  const stk = (state.stock||[]).find(x=>x.name===i.name);
+  const stock = rowStock || state.stock || [];
+  const stk = stock.find(x=>x.name===i.name);
   const darm = armed === 'del:' + i.id;
-  return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}" role="button" aria-pressed="${i.done?'true':'false'}">
+  return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}"${rowList?` data-l="${rowList}"`:''} role="button" aria-pressed="${i.done?'true':'false'}">
     <span class="emo">${picHtml(i.name, emoOf(i))}</span>
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${stk && !darm ? `<span class="stk" title="Linked to Stock (${stk.qty} at home)">📦${stk.qty}</span>` : ''}
     ${darm
       ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">Delete</button>`
-      : `${i.done && !(state.stock||[]).some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}: add to Stock">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: memo and edit">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">🗑</button>`}</div>`;
+      : `${i.done && !stock.some(x=>x.name===i.name) ? `<button class="ed mm" data-act="to_stock" data-id="${i.id}" aria-label="${esc(i.name)}: add to Stock">+Stock</button>` : `<button class="ed mo" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: memo and edit">ME<br>MO</button>`}<button class="ed tr" data-act="del" data-id="${i.id}" aria-label="${esc(i.name)}: delete">🗑</button>`}</div>`;
 }
 function memoSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
@@ -730,6 +803,23 @@ function listHtml(){
   const todo = state.items.filter(i=>!i.done), done = state.items.filter(i=>i.done);
   const ord = (a,b)=> (a.priority-b.priority) || (a.created_at < b.created_at ? -1 : 1);
   let h = '';
+  const sh = shown();
+  if (sh.length > 1) {                                  // まとめ表示：リストごとに見出しをつけて並べる
+    const ci = k => CATS.findIndex(c=>c.k===k);
+    const names = new Map(getLists().map(l => [l.t, l.name]));
+    try{
+      for (const t of sh) {
+        const st = stateOf(t);
+        const nm = (st && st.household && st.household.name) || names.get(t) || '(no name)';
+        h += `<button class="lhead${t===token?' on':''}" data-act="l_focus" data-l="${t}">${esc(nm)}</button>`;
+        if (!st) { h += `<p class="lempty">Loading…</p>`; continue; }
+        rowStock = st.stock || []; rowList = t; picPhotos = t === token ? photos : cachedPhotos(t);
+        const a = st.items.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
+        h += a.length ? `<div class="sec flat">${a.map(rowHtml).join('')}</div>` : `<p class="lempty">Nothing to buy.</p>`;
+      }
+    } finally { rowStock = null; rowList = ''; picPhotos = null; }
+    return h;
+  }
   if (GROUPED ? !todo.length : !state.items.length) h += `<div class="empty"><div class="big">🧺</div><p>Nothing to buy.<br>Tap + to add.</p></div>`;
   if (!GROUPED) {
     // 買ったものも場所は動かさない。その場で小さく・線つきになる（消すのは右下の Bought ボタン）
@@ -783,14 +873,21 @@ function evGroups(kind){
   return groups;
 }
 function histHtml(){
-  const groups = evGroups('bought');
+  // まとめ表示のときは、選んでいるリストの購入を1本の時間の流れに混ぜて、どのリストかを札で示す
+  const sh = shown(), multi = sh.length > 1;
+  let groups;
+  if (multi) {
+    groups = [];
+    for (const t of sh) { const g = withList(t, () => evGroups('bought')) || []; const nm = listName(t); for (const x of g) { x.list = nm; groups.push(x); } }
+    groups.sort((a,b) => a.first < b.first ? -1 : a.first > b.first ? 1 : 0);
+  } else groups = evGroups('bought');
   if (!groups.length) return `<div class="empty"><div class="big">🕘</div><p>Your purchase history appears here.</p></div>`;
   let h = '', day = '';
   for (const g of groups) {
     const d = fmtDay(g.first);
     if (d !== day) { h += `<div class="day">${esc(d)}</div>`; day = d; }
     const cnt = new Map(); for (const x of g.items) cnt.set(x, (cnt.get(x)||0) + 1);
-    h += `<div class="ev buy"><div class="who"><span>${esc(g.actor||'Someone')} bought this</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
+    h += `<div class="ev buy"><div class="who"><span>${g.list ? `<span class="ltag">${esc(g.list)}</span>` : ''}${esc(g.actor||'Someone')} bought this</span><span class="wt">${fmtTime(g.last)}</span></div><div class="its">${[...cnt].map(([x,n])=>`<span>${esc(x)}${n>1?` ×${n}`:''}</span>`).join('')}</div></div>`;
   }
   return h;
 }
@@ -814,10 +911,6 @@ function stockHtml(){
 function stockBody(){
   const q = kana(($('st_name') || {}).value || '');
   const all = state.stock || [];
-  const rank = x => x.qty === 0 ? 0 : x.qty === 1 ? 1 : 2;
-  const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
-                .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
-  const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
   let h = '';
   if (q) {                                              // 打った文字に合う品物の候補（まだ Stock にないもの）。押すとそのまま Stock に入る
     const have = new Set(all.map(x=>x.name)), seen = new Set(), hits = [];
@@ -832,11 +925,22 @@ function stockBody(){
     hits.sort((x,y)=>x[0]-y[0]);
     if (hits.length) h += `<div class="chips" id="st_cands" style="flex-wrap:wrap;overflow:visible">${hits.slice(0,8).map(([r,e,n])=>`<button data-act="st_pick" data-n="${esc(n)}">${e} ${esc(n)}</button>`).join('')}</div>`;
   }
-  if (!all.length && !q) return h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
-  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
+  const sh = shown();
+  if (sh.length > 1) return h + sh.map(t => lheadHtml(t) + (withList(t, () => stockRows(q, true)) ?? `<p class="lempty">Loading…</p>`)).join('');
+  return h + stockRows(q, false);
+}
+function stockRows(q, multi){
+  const all = state.stock || [];
+  const rank = x => x.qty === 0 ? 0 : x.qty === 1 ? 1 : 2;
+  const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
+                .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
+  const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
+  let h = '';
+  if (!all.length && !q) return multi ? `<p class="lempty">Nothing in Stock.</p>` : h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
+  if (!st.length) return multi ? `<p class="lempty">${q ? 'No match.' : 'Nothing in Stock.'}</p>` : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
-    return `<div class="row srow${x.qty===0?' zero':''}"><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
+    return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
       ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
         : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}: minus 1"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="Stock ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}: plus 1">＋</button>
@@ -845,15 +949,16 @@ function stockBody(){
   return h;
 }
 function setHtml(){
-  const arm = armed === 'leave';
   return `<h3 class="grp">This list · ${esc((state.household && state.household.name) || '')}</h3>
     <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something on this list.</p></div>
     <div class="card"><h2>Invite to this list</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
       ${inviteBtns()}
       <div class="qr" data-qr="${esc(inviteUrl())}"></div>
       <p>This link is the key to this list. Send it to family, or let them scan the QR code. Anyone with the link can read and edit.</p></div>
-    <div class="card"><h2>Leave this list</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'Tap again to leave':'Leave list'}</button>
-      <p>Removes this list from all your devices. The list itself is kept for the other members, and you can rejoin with the invite link.</p></div>
+    <div class="card"><h2>List name</h2><div class="line"><input type="text" id="s_house" maxlength="40" value="${esc((state.household && state.household.name) || '')}" autocomplete="off"><button class="btn" data-act="s_rename">Save</button></div>
+      <p>Changes the name for every member.</p></div>
+    <div class="card"><h2>Manage lists</h2><button class="btn ghost" data-act="lists">Open my lists</button>
+      <p>Switch, reorder, or remove a list from your devices.</p></div>
     <h3 class="grp">You</h3>
     <div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
       <p>Shown on purchases and messages.</p></div>
@@ -880,11 +985,18 @@ function openSheet(html, full){ $('sheet').classList.remove('tall'); $('sheet').
 function closeSheet(){ const b = $('back'); b.classList.remove('on'); b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 function addSheet(){
   openSheet(`<div class="sh"><b>Add item</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
-    <div class="sb"><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
+    <div class="sb"><div class="chips hide" id="a_to"></div><div class="line f"><input type="text" id="a_name" placeholder="Item name" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="a_add">Add</button></div>
     <div class="chips" id="a_chips"></div><div class="grid" id="a_grid"></div></div>`);
   $('sheet').classList.add('tall');
-  drawAdd();
+  drawAddTo(); drawAdd();
   $('a_name').focus();
+}
+// まとめ表示のときだけ、どのリストに入れるかを選ぶチップを出す
+function drawAddTo(){
+  const el = $('a_to'); if (!el) return;
+  const sh = shown(); el.classList.toggle('hide', sh.length < 2); if (sh.length < 2) return;
+  const names = new Map(getLists().map(l => [l.t, l.name]));
+  el.innerHTML = `<span style="flex:none;align-self:center;color:var(--sub);font-size:13px;margin-right:2px">Add to</span>` + sh.map(t => { const st = stateOf(t); const nm = (st && st.household && st.household.name) || names.get(t) || '(no name)'; return `<button class="${t===token?'on':''}" data-act="a_to" data-t="${t}">${esc(nm)}</button>`; }).join('');
 }
 function drawAdd(){
   if (!$('a_chips')) return;
@@ -942,6 +1054,26 @@ function editSheet(id){
 
 /* ---------- 操作 ---------- */
 function arm(key){ armed = key; clearTimeout(armTimer); armTimer = setTimeout(()=>{ armed = null; render(); }, 6000); render(); }
+// ---- リスト切り替えの画面：≡ をドラッグして並び替え ----
+document.addEventListener('pointerdown', ev => {
+  const h = ev.target.closest && ev.target.closest('.lrow .drag'); if (!h) return;
+  const row = h.closest('.lrow'), box = row.parentNode; ev.preventDefault();
+  row.classList.add('dragging');   // 動かすと行を付け替えるので、指の動きは画面全体で受ける
+  const move = e => {
+    let before = null;
+    for (const r of box.querySelectorAll('.lrow')) { if (r === row) continue; const b = r.getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { before = r; break; } }
+    if (before !== row.nextElementSibling || before === null && row !== box.lastElementChild) box.insertBefore(row, before);
+  };
+  const up = () => {
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    row.classList.remove('dragging');
+    const order = [...box.querySelectorAll('.lrow')].map(r => r.dataset.t), ls = getLists();
+    saveLists(order.map(t => ls.find(l => l.t === t)).filter(Boolean).concat(ls.filter(l => !order.includes(l.t))));
+    render(true);
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
+
 // ---- 行を左にスワイプして削除 ----
 // 少し引く → 行に「Delete」ボタンが出る（押すと削除）。大きく引いて離す → そのまま削除。
 let sw = null, swipedAt = 0;
@@ -950,7 +1082,7 @@ document.addEventListener('touchstart', ev => {
   sw = null;
   if (tab !== 'list' || ev.touches.length !== 1) return;
   const row = ev.target.closest('#main .row[data-act=toggle]'); if (!row) return;
-  const t = ev.touches[0]; sw = {row, id: row.dataset.id, x: t.clientX, y: t.clientY, dx: 0, on: false, w: row.offsetWidth};
+  const t = ev.touches[0]; sw = {row, id: row.dataset.id, l: row.dataset.l || '', x: t.clientX, y: t.clientY, dx: 0, on: false, w: row.offsetWidth};
 }, {passive: true});
 document.addEventListener('touchmove', ev => {
   if (!sw) return;
@@ -975,9 +1107,9 @@ async function swEnd(cancel){
   if (!row.isConnected) { swClean(null); return; }
   if (!cancel && -s.dx > s.w * 0.55) {            // 大きく引いた：そのまま削除
     row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = 'translateX(-100%)';
-    setTimeout(async () => { swClean(null); armed = null; await act('delete_item', {p_id: s.id}, 'Deleted'); }, 170);
+    setTimeout(async () => { swClean(null); if (s.l && s.l !== token) activate(s.l); armed = null; await act('delete_item', {p_id: s.id}, 'Deleted'); }, 170);
   } else if (!cancel && -s.dx > 56) {             // 少し引いた：Delete ボタンを出す
-    swClean(row); arm('del:' + s.id);
+    swClean(row); if (s.l && s.l !== token) activate(s.l); arm('del:' + s.id);
   } else {                                         // 戻す
     row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = '';
     setTimeout(() => { row.classList.remove('swback'); swClean(null); }, 190);
@@ -991,6 +1123,8 @@ document.addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) { if (ev.target.id === 'back') closeSheet(); return; }
   const a = el.dataset.act;
   if (a === 'link') return;
+  { const lr = el.closest('[data-l]'); if (lr && lr.dataset.l && lr.dataset.l !== token) activate(lr.dataset.l); }   // ほかのリストの行や見出しをさわった
+  if (a === 'l_focus') return;
   if (a.startsWith('o_')) { onbAct(a, el); return; }
   if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk' && tab !== 'hist') $('main').scrollTop = 0; else refresh(); return; }
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
@@ -1000,7 +1134,28 @@ document.addEventListener('click', async ev => {
   if (a === 'c_to') { chatTo = el.dataset.v; render(); $('msg').focus(); return; }
   if (a === 'c_list') { chatTo = 'list'; switchTo(el.dataset.t, 'talk'); return; }
   if (a === 'c_mdel') { store.set('kl_memos', JSON.stringify(getMemos().filter(m=>m.at!==el.dataset.at))); render(); return; }
-  if (a === 'l_pick') { const t = el.dataset.t; if (t === token) { closeSheet(); return; } switchTo(t); return; }
+  if (a === 'l_pick') { const t = el.dataset.t; setShown([t]); if (t === token) { closeSheet(); render(true); return; } switchTo(t, tab); return; }
+  if (a === 'l_show') {                                  // 丸をタップ：まとめ表示に入れる／外す
+    const t = el.dataset.t; let sh = shown();
+    if (sh.includes(t)) {
+      if (sh.length === 1) return;
+      sh = sh.filter(x => x !== t); setShown(sh);
+      if (t === token) activate(sh[0]);
+    } else {
+      const order = getLists().map(l => l.t); sh = order.filter(x => x === t || sh.includes(x)); setShown(sh); refreshOthers();
+    }
+    listsSheet(); render(true); return;
+  }
+  if (a === 'l_unarm') { armed = null; clearTimeout(armTimer); listsSheet(); return; }
+  if (a === 'l_leave') {                                 // リストを自分の端末から外す（2回押し）
+    const t = el.dataset.t;
+    if (armed !== 'lleave:' + t) { armed = 'lleave:' + t; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; if ($('l_new')) listsSheet(); }, 6000); listsSheet(); return; }
+    armed = null; clearTimeout(armTimer);
+    if (t === token) { leave(); if (token && $('app') && !$('app').classList.contains('hide')) { /* 残りのリストに切り替わった */ } return; }
+    forgetList(t); store.del('kl_cache_' + t); store.del('kl_ph_' + t); delete others[t]; if (pid()) leftLocally(t);
+    listsSheet(); render(true); syncAndApply(true); toast('Removed from your devices'); return;
+  }
+  if (a === 'a_to') { activate(el.dataset.t); drawAddTo(); drawAdd(); return; }
   if (a === 'l_create') {
     const nm = ($('l_new').value||'').trim(); if (!nm) { toast('Enter a list name'); return; }
     el.disabled = true;
@@ -1043,7 +1198,16 @@ document.addEventListener('click', async ev => {
   if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, 'Deleted'); return; }
   if (a === 'memo') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'Memo saved'); el.disabled = false; if (r) closeSheet(); return; }
-  if (a === 'clear_now') { armed = null; el.disabled = true; try{ await act('clear_done', {}, 'Cleared'); } finally { el.disabled = false; } return; }
+  if (a === 'clear_now') {
+    armed = null; el.disabled = true;
+    try{
+      const back = token, targets = shown().filter(t => { const st = stateOf(t); return st && st.items.some(i=>i.done); });
+      for (const t of targets) { activate(t); await act('clear_done', {}); }
+      if (token !== back && shown().includes(back)) activate(back);
+      toast('Cleared');
+    } finally { el.disabled = false; }
+    return;
+  }
   if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, 'Cleared'); return; }
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
   if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
@@ -1085,6 +1249,13 @@ document.addEventListener('click', async ev => {
   }
   if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl()}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
+  if (a === 's_rename') {
+    const v = ($('s_house').value||'').trim().slice(0,40); if (!v) { toast('Enter a list name'); return; }
+    el.disabled = true;
+    try{ await rpc('rename_household', {p_token: token, p_name: v}); if (state.household) state.household.name = v; store.set('kl_cache_'+token, JSON.stringify(state)); rememberList(token, v); if (document.activeElement) document.activeElement.blur(); toast('Saved'); render(true); }
+    catch(e){ toast(errMsg(e)); }
+    el.disabled = false; return;
+  }
   if (a === 's_leave') { if (armed !== 'leave') { arm('leave'); return; } armed = null; leave(); return; }
 });
 async function sendMsg(){
@@ -1103,7 +1274,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.target.id === 'st_name') { ev.preventDefault(); document.querySelector('[data-act="st_add"]').click(); }
   else if (ev.target.id === 'msg') { ev.preventDefault(); sendMsg(); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && token && me) { refresh(); checkUpdate(); syncAndApply(false); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token && me) { refresh(); refreshOthers(); checkUpdate(); syncAndApply(false); } });
 window.addEventListener('online', () => { if (token && me) refresh(); });
 boot();
 </script>
