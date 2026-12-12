@@ -47,6 +47,8 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:c
 .row.swback{position:relative;z-index:1;background:var(--card);transition:transform .18s ease-out}
 #swbg{position:absolute;left:0;right:0;z-index:0;background:#b71c1c;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;box-sizing:border-box}
 #swbg.far{background:#e53935;font-size:16px}
+#swbg.stock{background:#1d6f6a;justify-content:flex-start;padding:0 0 0 18px}
+#swbg.stock.far{background:#2fa7a0;font-size:16px}
 .sech{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:15px;width:100%;text-align:left}
 .sech .cnt{margin-left:auto;font-weight:500;color:var(--sub);font-size:13px}
 .sech .chev{color:var(--sub);font-size:12px;width:14px}
@@ -315,7 +317,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.87'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.88'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -1261,6 +1263,7 @@ function editSheet(id){
         <div><label style="margin-bottom:6px">Photo</label><button class="mini" data-act="e_photo" style="margin-left:0">Choose</button> <button class="mini" data-act="e_search" style="margin-left:6px">Search web</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">Remove</button>
           <p style="margin:6px 0 0;color:var(--sub);font-size:12px;line-height:1.4">Search web: save a picture to Photos, come back, then tap Choose.</p></div>
         <input type="file" id="e_file" accept="image/*" hidden></div>
+      <div class="f"><label>Stock</label><div class="line" style="align-items:center"><button class="btn ghost" data-act="e_stock" style="flex:none">📦 ＋1 to Stock</button><span id="e_stk" style="color:var(--sub);font-size:14px">${(x => x ? x.qty + ' at home' : 'Not in Stock yet')((state.stock||[]).find(v => v.name === i.name))}</span></div></div>
       <div class="f"><label>Priority</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'High'],[2,'Mid'],[3,'Low']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
       <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
       <div class="f"><label for="e_cat">Category</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
@@ -1321,22 +1324,32 @@ document.addEventListener('touchmove', ev => {
   const t = ev.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
   if (!sw.on) {
     if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // 縦スクロール
-    if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (!sw.row.isConnected) { sw = null; return; }
-    sw.on = true; sw.row.classList.add('swiping');
-    const b = document.createElement('div'); b.id = 'swbg'; b.textContent = 'Delete';
+    sw.on = true; sw.dir = dx < 0 ? -1 : 1; sw.row.classList.add('swiping');   // 左へ＝削除、右へ＝Stock に1つ足す
+    const b = document.createElement('div'); b.id = 'swbg'; b.textContent = sw.dir < 0 ? 'Delete' : '📦 ＋ Stock'; if (sw.dir > 0) b.className = 'stock';
     b.style.top = sw.row.offsetTop + 'px'; b.style.height = sw.row.offsetHeight + 'px';
     sw.row.parentNode.appendChild(b);
   }
-  sw.dx = Math.min(0, dx);
+  sw.dx = sw.dir < 0 ? Math.min(0, dx) : Math.max(0, Math.min(dx, 130));
   sw.row.style.transform = `translateX(${sw.dx}px)`;
-  const b = $('swbg'); if (b) b.classList.toggle('far', -sw.dx > sw.w * 0.55);
+  const b = $('swbg'); if (b) b.classList.toggle('far', sw.dir < 0 ? -sw.dx > sw.w * 0.55 : sw.dx > 64);
 }, {passive: true});
 async function swEnd(cancel){
   const s = sw; sw = null; if (!s || !s.on) return;
   swipedAt = Date.now();
   const row = s.row;
   if (!row.isConnected) { swClean(null); return; }
+  if (s.dir > 0) {                                 // 右へ引いた：行は戻して、Stock に1つ足す
+    row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = '';
+    setTimeout(() => { row.classList.remove('swback'); swClean(null); }, 190);
+    if (!cancel && s.dx > 64) {
+      if (s.l && s.l !== token) activate(s.l);
+      const it = state.items.find(x => x.id === s.id);
+      if (it) await act('stock_change', {p_name: it.name, p_delta: 1}, `“${it.name}” added to Stock`);
+    }
+    return;
+  }
   if (!cancel && -s.dx > s.w * 0.55) {            // 大きく引いた：そのまま削除
     row.classList.remove('swiping'); row.classList.add('swback'); row.style.transform = 'translateX(-100%)';
     setTimeout(async () => { swClean(null); if (s.l && s.l !== token) activate(s.l); armed = null; await act('delete_item', {p_id: s.id}, 'Deleted'); }, 170);
@@ -1466,6 +1479,12 @@ document.addEventListener('click', async ev => {
     return;
   }
   if (a === 'm_toggle') { store.set('kl_mascot', mascotOn() ? '0' : '1'); render(true); toast(mascotOn() ? 'Cart is back on the List' : 'Cart hidden'); return; }
+  if (a === 'e_stock') {                                 // MEMO の画面から Stock に1つ足す
+    const nm = editName; if (!nm) return; el.disabled = true;
+    await act('stock_change', {p_name: nm, p_delta: 1}, `“${nm}” added to Stock`);
+    const x = (state.stock||[]).find(v => v.name === nm), t = $('e_stk'); if (t) t.textContent = x ? x.qty + ' at home' : 'Not in Stock yet';
+    if (el.isConnected) el.disabled = false; return;
+  }
   if (a === 'e_photo') { $('e_file').click(); return; }
   if (a === 'pic_add') { ev.stopPropagation(); editName = el.dataset.n; $('g_file').click(); return; }   // Stock の＋の絵：そのまま写真を選ぶ
   if (a === 'e_search') {                                // 品名で画像検索を別画面に開く。保存するのは使う人自身（アプリは画像を取りに行かない）
