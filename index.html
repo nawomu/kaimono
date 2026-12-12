@@ -55,9 +55,8 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row .emo{font-size:23px;width:36px;height:36px;line-height:36px;border-radius:9px;background:var(--soft);text-align:center;flex:none}
 .row .body{flex:1;min-width:0}
 .noemo{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block}
-.row .emo:has(.noemo){background:#f3f1ee}
-.row .emo .noemo{width:28px;height:28px;vertical-align:middle;margin-top:-3px}
-.row.done .emo .noemo{width:20px;height:20px}
+.row .emo:has(.noemo){background:#f3f1ee;line-height:0}
+.row .emo .noemo,.row.done .emo .noemo{width:100%;height:100%;vertical-align:top;margin:0}
 .row .emo img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
 .tile .e img{width:52px;height:52px;object-fit:cover;border-radius:10px;display:inline-block;vertical-align:middle}
 .row .nm{font-size:17px;word-break:break-word}
@@ -255,7 +254,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.62'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.63'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -791,7 +790,16 @@ for (const n of Object.keys(PHOTO)) { const k = kana(n); if (!PHOTO[k]) PHOTO[k]
 let photos = {}, photosAt;
 const picHtml = (name, emoji) => { const u = (picPhotos || photos)[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
 // 絵が決まっていない品物のしるし：カゴの線画（📦 は Stock のしるしなので使わない）
-const NOEMO = '<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)" fill="none" stroke="#8f8a84" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M-50 -30L50 -30L39 22L-37 22Z"/><path d="M-74 -46L-61 -46L-50 -30"/><path d="M-14 -17L15 -17L-14 9L15 9" stroke-width="8"/><circle cx="-23.5" cy="48" r="8"/><circle cx="26.5" cy="48" r="8"/></g></svg>';
+const NOEMO = (() => {   // ホーム画面のアイコン（LOGO_SVG）と同じ形・同じ大きさを、そのまま線だけにしたもの
+  const G = '#9d978f', B = '#f3f1ee', W = 6;
+  const g = LOGO_SVG.match(/<g transform="([^"]*)">(.*)<\/g>/), el = g[2].match(/<(?:path|polygon|circle)[^>]*\/>/g);
+  const body = el.filter(e => /stroke-width="10"/.test(e)), z = el.filter(e => /fill="#fff"/.test(e)), wh = el.filter(e => /^<circle/.test(e));
+  const paint = (e, fill, stroke, sw) => e.replace(/ class="[^"]*"/, '').replace(/ fill="[^"]*"/, m => / fill="none"/.test(m) ? m : ` fill="${fill}"`).replace(/ stroke="[^"]*"/, '').replace(/ stroke-(?:width|linejoin|linecap)="[^"]*"/g, '').replace(/\/>$/, ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`);
+  return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><g transform="${g[1]}">`
+    + body.map(e => paint(e, G, G, 10 + W)).join('') + body.map(e => paint(e, B, B, 10 - W)).join('')
+    + wh.map(e => paint(e, B, G, W)).join('')
+    + z.map(e => paint(e, G, G, 6)).join('') + z.map(e => paint(e, B, B, 0)).join('') + `</g></svg>`;
+})();
 const emoOf = i => EMO[i.name] || EMO[kana(i.name)] || (catOf(i) === 'other' ? NOEMO : CAT_MAP[catOf(i)].e);
 const fmtTime = d => new Date(d).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
 const fmtDay = d => new Date(d).toLocaleDateString('ja-JP', {month:'long', day:'numeric', weekday:'short'});
