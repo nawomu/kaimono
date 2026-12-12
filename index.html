@@ -146,7 +146,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .sb{flex:1;min-height:0;padding:12px 14px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .f{margin-bottom:12px}
 .phf{display:flex;align-items:center;gap:12px}
-.phb{flex:none;width:72px;height:72px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);overflow:hidden;font-size:30px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.phb{flex:none;width:72px;height:72px;border-radius:14px;border:0;padding:0;background:transparent;overflow:hidden;font-size:30px;color:var(--sub);display:flex;align-items:center;justify-content:center}
 .phb img{width:100%;height:100%;object-fit:cover;display:block}
 .f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .line{display:flex;gap:8px}
@@ -215,6 +215,12 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .btn.mic.on{background:#b3261e;border-color:#b3261e;animation:mic-pulse 1.2s ease-in-out infinite}
 @keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.55)}50%{box-shadow:0 0 0 7px rgba(179,38,30,0)}}
 .gtk{margin:0;padding-left:18px;color:var(--sub);font-size:13px;line-height:1.6}
+.phb .noemo{width:100%;height:100%;display:block;margin:0}
+.phbtns{display:flex;flex-wrap:wrap;gap:8px}
+.phbtns .mini{margin:0;padding:8px 12px;font-size:14px}
+.ebox{background:#262321;border:1px solid #3d3833;border-radius:14px;padding:10px 12px}
+.ebox > label{margin-bottom:8px}
+.eskq .eski{font-size:26px;line-height:1;margin-right:2px}
 .eskq{display:flex;align-items:center;gap:12px}
 .eskq button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;line-height:1}
 .eskq button:disabled{opacity:.35}
@@ -339,6 +345,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 </div>
 <div id="back"><div id="sheet"></div></div>
 <input type="file" id="g_file" accept="image/*" hidden>
+<input type="file" id="g_cam" accept="image/*" capture="environment" hidden>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -347,7 +354,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.94'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.97'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -837,11 +844,11 @@ function shrinkPhoto(file){
 function drawEditPhoto(){
   const b = $('e_phb'); if (!b) return;
   const u = photos[editName];
-  b.innerHTML = u ? `<img src="${u}" alt="">` : '<span>＋</span>';
+  b.innerHTML = u ? `<img src="${u}" alt="">` : NOEMO; b.classList.toggle('has', !!u);
   $('e_phdel').classList.toggle('hide', !u);
 }
 document.addEventListener('change', async ev => {
-  if (ev.target.id !== 'e_file' && ev.target.id !== 'g_file') return;
+  if (ev.target.id !== 'e_file' && ev.target.id !== 'g_file' && ev.target.id !== 'g_cam') return;
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
   if (!f) return;
   try{
@@ -849,6 +856,7 @@ document.addEventListener('change', async ev => {
     photos[editName] = data; drawEditPhoto();
     const ok = await act('set_photo', {p_name: editName, p_data: data}, 'Photo added');
     if (!ok) { delete photos[editName]; drawEditPhoto(); }
+    else if ($('ph_sheet')) closeSheet();   // 写真だけの画面から入れたときは、入ったら閉じる
   }catch(e){ toast('Could not use this image'); }
 });
 
@@ -956,7 +964,7 @@ function rowHtml(i){
   const stk = stock.find(x=>x.name===i.name);
   const darm = armed === 'del:' + i.id;
   return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}"${rowList?` data-l="${rowList}"`:''} role="button" aria-pressed="${i.done?'true':'false'}">
-    ${(p => p === NOEMO ? `<button class="emo addpic" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: add a picture">${p}</button>` : `<span class="emo">${p}</span>`)(picHtml(i.name, emoOf(i)))}
+    ${(p => p === NOEMO ? `<button class="emo addpic" data-act="pic_add" data-n="${esc(i.name)}" aria-label="${esc(i.name)}: add a picture">${p}</button>` : `<span class="emo">${p}</span>`)(picHtml(i.name, emoOf(i)))}
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${stk && !darm ? `<button class="stk" data-act="stk_open" data-n="${esc(i.name)}" aria-label="${esc(i.name)}: ${stk.qty} in Stock. Change">📦${stk.qty}</button>` : ''}
@@ -1099,6 +1107,16 @@ function stockBody(){
   const sh = shown();
   if (sh.length > 1) return sh.map(t => `<div class="sgrp">` + lheadHtml(t, ((stateOf(t)||{}).stock||[]).length) + (lfold.has(t) ? '' : (withList(t, () => stockRows(q, true)) ?? `<p class="lempty">Loading…</p>`) + (q ? '' : saddHtml(t))) + `</div>`).join('');
   return stockRows(q, false) + (q ? '' : saddHtml(token));
+}
+// ＋の絵を押したとき：写真だけの小さい画面（撮る・選ぶ・ネットで探す）
+function photoSheet(n){
+  editName = n; editId = null;
+  openSheet(`<div class="sh"><b>Photo · ${esc(n)}</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+    <div class="sb" id="ph_sheet"><div class="phf"><button class="phb" id="e_phb" data-act="ph_pick" aria-label="Choose a photo"></button>
+      <div class="phbtns"><button class="mini" data-act="ph_cam">📷 Take photo</button><button class="mini" data-act="ph_pick">Choose</button><button class="mini" data-act="e_search">Search web</button><button class="mini hide" id="e_phdel" data-act="e_photo_del">Remove</button></div></div>
+      <p style="margin:8px 0 2px;color:var(--sub);font-size:12px;line-height:1.4">Search web: save a picture to Photos, come back, then tap Choose.</p></div>`);
+  $('sheet').classList.add('top'); $('back').classList.add('top');
+  drawEditPhoto();
 }
 // List の 📦 を押したとき：その場で Stock の数を直す・Stock から外す
 let stkName = '';
@@ -1316,18 +1334,17 @@ let editId = null, editName = '';
 function editSheet(id){
   const i = state.items.find(x=>x.id===id); if (!i) return;
   editId = i.id; editName = i.name;
-  const memo = [i.qty, i.note].filter(Boolean).join(' '); // 以前の「数量」はメモにまとめる
-  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">Save</button><button class="btn danger" data-act="e_del">Delete</button><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+  const memo = [i.qty, i.note, /^https?:\/\//i.test(i.url||'') ? i.url : ''].filter(Boolean).join(' '); // 以前の「数量」と URL はメモにまとめる
+  openSheet(`<div class="sh acts"><button class="btn save" data-act="e_save">Save</button><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
       <div class="f"><label for="e_name">Name</label><input type="text" id="e_name" maxlength="80" value="${esc(i.name)}" enterkeyhint="done" autocomplete="off"></div>
-      <div class="f"><label for="e_note">Memo</label><input type="text" id="e_note" maxlength="200" value="${esc(memo)}" placeholder="e.g. 500g, 2 packs, brand" enterkeyhint="done" autocomplete="off"></div>
-      <div class="f phf"><button class="phb" id="e_phb" data-act="e_photo" aria-label="Add photo"></button>
-        <div><label style="margin-bottom:6px">Photo</label><button class="mini" data-act="e_photo" style="margin-left:0">Choose</button> <button class="mini" data-act="e_search" style="margin-left:6px">Search web</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">Remove</button>
+      <div class="f"><label for="e_note">Memo</label><input type="text" id="e_note" maxlength="700" value="${esc(memo)}" placeholder="e.g. 500g, 2 packs, a link" enterkeyhint="done" autocomplete="off"></div>
+      <div class="f ebox phf"><button class="phb" id="e_phb" data-act="e_photo" aria-label="Add photo"></button>
+        <div><label style="margin-bottom:6px">Photo</label><button class="mini" data-act="ph_cam" style="margin-left:0">📷 Take</button> <button class="mini" data-act="e_photo" style="margin-left:6px">Choose</button> <button class="mini" data-act="e_search" style="margin-left:6px">Search web</button> <button class="mini hide" id="e_phdel" data-act="e_photo_del" style="margin-left:6px">Remove</button>
           <p style="margin:6px 0 0;color:var(--sub);font-size:12px;line-height:1.4">Search web: save a picture to Photos, come back, then tap Choose.</p></div>
         <input type="file" id="e_file" accept="image/*" hidden></div>
-      <div class="f"><label>Stock</label><div class="eskq">${(q => `<button data-act="e_sk_dec" id="e_skm" aria-label="Stock minus 1"${q<=0?' disabled':''}>−</button><b id="e_stk">${q}</b>`)(((state.stock||[]).find(v => v.name === i.name)||{qty:0}).qty)}<button data-act="e_sk_inc" aria-label="Stock plus 1">＋</button><span>at home</span></div></div>
+      <div class="f ebox"><label>Stock</label><div class="eskq"><span class="eski">📦</span>${(q => `<button data-act="e_sk_dec" id="e_skm" aria-label="Stock minus 1"${q<=0?' disabled':''}>−</button><b id="e_stk">${q}</b>`)(((state.stock||[]).find(v => v.name === i.name)||{qty:0}).qty)}<button data-act="e_sk_inc" aria-label="Stock plus 1">＋</button><span>at home</span></div></div>
       <div class="f"><label>Priority</label><div class="seg" id="e_pri" style="margin-top:0">${[[1,'High'],[2,'Mid'],[3,'Low']].map(([p,l])=>`<button data-act="e_pri" data-p="${p}" class="${i.priority===p?'on':''}">${l}</button>`).join('')}</div></div>
-      <div class="f"><label for="e_url">URL</label><input type="url" id="e_url" maxlength="500" value="${esc(i.url)}" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
       <div class="f"><label for="e_cat">Category</label><select id="e_cat">${CATS.map(c=>`<option value="${c.k}"${c.k===catOf(i)?' selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
     </div>`, true);
   drawEditPhoto();
@@ -1588,9 +1605,11 @@ document.addEventListener('click', async ev => {
     await act('stock_change', {p_name: nm, p_delta: d}); drawEStk(); return;
   }
   if (a === 'e_photo') { $('e_file').click(); return; }
-  if (a === 'pic_add') { ev.stopPropagation(); editName = el.dataset.n; $('g_file').click(); return; }   // Stock の＋の絵：そのまま写真を選ぶ
+  if (a === 'pic_add') { ev.stopPropagation(); photoSheet(el.dataset.n); return; }
+  if (a === 'ph_cam') { $('g_cam').click(); return; }
+  if (a === 'ph_pick') { $('g_file').click(); return; }   // Stock の＋の絵：そのまま写真を選ぶ
   if (a === 'e_search') {                                // 品名で画像検索を別画面に開く。保存するのは使う人自身（アプリは画像を取りに行かない）
-    const q = (($('e_name') || {}).value || '').trim(); if (!q) { toast('Enter a name first'); return; }
+    const q = (($('e_name') || {}).value || ($('ph_sheet') ? editName : '') || '').trim(); if (!q) { toast('Enter a name first'); return; }
     window.open('https://www.google.com/search?udm=2&q=' + encodeURIComponent(q), '_blank', 'noopener'); return;
   }
   if (a === 'e_photo_del') { const nm = editName; delete photos[nm]; drawEditPhoto(); await act('delete_photo', {p_name: nm}, 'Photo removed'); return; }
@@ -1598,11 +1617,12 @@ document.addEventListener('click', async ev => {
   if (a === 'e_save') {
     const id = editId; const nm = $('e_name').value.trim();
     if (!nm) { toast('Enter a name'); return; }
-    const url = $('e_url').value.trim();
-    if (url && !/^https?:\/\//i.test(url)) { toast('URL must start with https://'); return; }
+    // メモの中の https://… は、リンクとして別に取っておく（行に「Open link」が出る）
+    let note = $('e_note').value.trim(); const um = note.match(/https?:\/\/[^\s　]+/i); const url = um ? um[0].slice(0, 500) : '';
+    if (um) note = (note.slice(0, um.index) + note.slice(um.index + um[0].length)).replace(/\s+/g, ' ').trim();
     const p = Number(($('e_pri').querySelector('.on')||{dataset:{p:2}}).dataset.p);
     el.disabled = true;
-    const r = await act('update_item', {p_id:id, p_name:nm, p_category:$('e_cat').value, p_qty:'', p_note:$('e_note').value.trim().slice(0,200), p_url:url, p_priority:p}, 'Saved');
+    const r = await act('update_item', {p_id:id, p_name:nm, p_category:$('e_cat').value, p_qty:'', p_note:note.slice(0,200), p_url:url, p_priority:p}, 'Saved');
     el.disabled = false; if (r) closeSheet(); return;
   }
   if (a === 'e_del') {
