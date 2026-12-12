@@ -78,7 +78,17 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row.zero .sq{color:var(--warn)}
 .row .ed.mm.onl{opacity:.55;border-style:dashed}
 .row.srow .ed.mm:not(.onl){border-color:var(--accent);color:var(--accent)}
-.row.done .nm{text-decoration:line-through;color:var(--sub)}
+.row.done .nm{text-decoration:line-through;color:var(--sub);font-size:14px}
+.row.done{min-height:34px;padding-top:1px;padding-bottom:1px}
+.row.done .emo{width:26px;height:26px;line-height:26px;font-size:16px;border-radius:7px;margin:0 5px}
+.row.done .memo{display:none}
+.row.done .meta{font-size:11px;margin-left:8px}
+.row.done .meta br{display:none}
+.row.done .stk{opacity:.6}
+.row.done .ed.mo,.row.done .ed.tr{flex:0 0 30px;width:30px;min-width:30px;height:30px}
+.row.done .ed.mo{font-size:8px;margin:0 7px}
+.row.done .ed.tr{font-size:16px;margin:0 9px 0 7px}
+.row.done .ed.mm{height:24px;font-size:11px;padding:0 8px}
 .row.done .emo{opacity:.45}
 .mini{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--bg);margin-left:auto}
 .mini.arm{background:#b71c1c;color:#fff;border-color:#b71c1c}
@@ -149,7 +159,10 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px}
 .card p{font-size:13px;color:var(--sub);margin:8px 0 0}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:20;background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#bought{position:fixed;right:max(14px, calc(50% - 306px));bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:6;padding:11px 18px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--accent);font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#bought b{color:var(--accent);margin-left:2px}
+#bought.hide{display:none}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);z-index:20;background:#222;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 #toast.on{opacity:.95}
 #onb{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 36px) 18px 40px}
 #onb .logo{text-align:center}
@@ -180,6 +193,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
     <input type="text" id="msg" placeholder="Message or memo" maxlength="500" enterkeyhint="send">
     <button class="btn" data-act="send">Send</button>
   </div></div>
+  <button id="bought" class="hide" data-act="clear_now" aria-label="Clear bought items"></button>
   <nav><div class="in">
     <button class="tab" data-act="tab" data-t="stock"><span class="ic">📦</span>Stock</button>
     <button class="tab" data-act="tab" data-t="hist"><span class="ic">🕘</span>History</button>
@@ -197,7 +211,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.53'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.54'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -667,6 +681,7 @@ function render(force){
   document.querySelectorAll('#viewseg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('viewseg').classList.toggle('hide', !GROUPED || tab !== 'list');
   $('xbtn').classList.toggle('hide', tab === 'list');
+  { const nd = tab === 'list' ? state.items.filter(i=>i.done).length : 0; const fb = $('bought'); fb.classList.toggle('hide', !nd); if (nd) fb.innerHTML = `🛒 Bought <b>${nd}</b>`; }
   $('composer').style.display = tab === 'talk' ? 'block' : 'none';
   if (tab === 'talk') drawChatTo();
   document.body.classList.toggle('talk', tab === 'talk');
@@ -674,11 +689,9 @@ function render(force){
   if (tab === 'list') m.innerHTML = listHtml();
   else if (tab === 'talk' || tab === 'hist') { const n = state.events.length + (chatTo==='me' ? 1000 + getMemos().length : 0); m.innerHTML = tab === 'talk' ? chatHtml() : histHtml(); if (render._n !== n || render._tab !== tab) m.scrollTop = m.scrollHeight; render._n = n; }
   else if (tab === 'stock') {
-    const inp = $('st_name'), keep = inp ? inp.value : '', had = inp && document.activeElement === inp;
-    m.innerHTML = stockHtml();
-    if (keep) $('st_name').value = keep; if (had) $('st_name').focus();
+    if ($('st_body')) $('st_body').innerHTML = stockBody(); else m.innerHTML = stockHtml();
   }
-  else m.innerHTML = setHtml();
+  else if (!(render._tab === 'set' && document.activeElement && document.activeElement.tagName === 'INPUT' && m.contains(document.activeElement))) m.innerHTML = setHtml(); // 名前を打っている最中は作り直さない
   render._tab = tab;
 }
 function rowHtml(i){
@@ -712,17 +725,18 @@ function listHtml(){
   const todo = state.items.filter(i=>!i.done), done = state.items.filter(i=>i.done);
   const ord = (a,b)=> (a.priority-b.priority) || (a.created_at < b.created_at ? -1 : 1);
   let h = '';
-  if (!todo.length) h += `<div class="empty"><div class="big">🧺</div><p>Nothing to buy.<br>Tap + to add.</p></div>`;
+  if (GROUPED ? !todo.length : !state.items.length) h += `<div class="empty"><div class="big">🧺</div><p>Nothing to buy.<br>Tap + to add.</p></div>`;
   if (!GROUPED) {
+    // 買ったものも場所は動かさない。その場で小さく・線つきになる（消すのは右下の Bought ボタン）
     const ci = k => CATS.findIndex(c=>c.k===k);
-    const a = todo.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
+    const a = state.items.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
     if (a.length) h += `<div class="sec flat">${a.map(rowHtml).join('')}</div>`;
   } else if (view === 'cat') {
     for (const c of CATS) { const a = todo.filter(i=>catOf(i)===c.k).sort(ord); if (a.length) h += secHtml('c:'+c.k, esc(c.n), a); }
   } else {
     for (const [p,l] of [[1,'🔴 High'],[2,'🟡 Mid'],[3,'⚪ Low']]) { const a = todo.filter(i=>i.priority===p).sort((a,b)=>a.created_at<b.created_at?-1:1); if (a.length) h += secHtml('p:'+p, l, a); }
   }
-  if (done.length) {
+  if (done.length && GROUPED) {
     done.sort((a,b)=> (a.done_at||'') < (b.done_at||'') ? 1 : -1);
     const arm = armed === 'clear';
     h += secHtml('done', 'Done', done, `<button class="mini${arm?' arm':''}" data-act="clear" style="margin-right:10px;flex:none">${arm?'Tap again to clear':'Clear'}</button>`);
@@ -788,16 +802,33 @@ function chatHtml(){
   }
   return h;
 }
+// 入力欄は作り直さない（作り直すと、日本語入力の変換中の文字が切れて濁点が打てなくなる）。下の #st_body だけ書き換える
 function stockHtml(){
+  return `<div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div><div id="st_body">${stockBody()}</div>`;
+}
+function stockBody(){
   const q = kana(($('st_name') || {}).value || '');
   const all = state.stock || [];
   const rank = x => x.qty === 0 ? 0 : x.qty === 1 ? 1 : 2;
   const st = all.filter(x => !q || kana(x.name).includes(q) || (YOMI[x.name]||'').includes(q) || CANON[q] === x.name)
                 .sort((a,b) => (rank(a)-rank(b)) || a.name.localeCompare(b.name, 'ja'));
   const onList = new Set(state.items.filter(i=>!i.done).map(i=>i.name));
-  let h = `<div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div>`;
-  if (!all.length) return h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
-  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">Not found. Tap Add to put it in Stock.</p>`;
+  let h = '';
+  if (q) {                                              // 打った文字に合う品物の候補（まだ Stock にないもの）。押すとそのまま Stock に入る
+    const have = new Set(all.map(x=>x.name)), seen = new Set(), hits = [];
+    const push = (e,n) => {
+      if (seen.has(n) || have.has(n)) return;
+      const a = kana(n), b = YOMI[n] || '';
+      const r = (a.startsWith(q) || b.startsWith(q) || CANON[q] === n) ? 0 : (a.includes(q) || b.includes(q)) ? 1 : -1;
+      if (r < 0) return; seen.add(n); hits.push([r,e,n]);
+    };
+    for (const k in CATALOG) for (const [e,n] of CATALOG[k]) push(e,n);
+    for (const i of state.items) push(emoOf(i), i.name);
+    hits.sort((x,y)=>x[0]-y[0]);
+    if (hits.length) h += `<div class="chips" id="st_cands" style="flex-wrap:wrap;overflow:visible">${hits.slice(0,8).map(([r,e,n])=>`<button data-act="st_pick" data-n="${esc(n)}">${e} ${esc(n)}</button>`).join('')}</div>`;
+  }
+  if (!all.length && !q) return h + `<div class="empty"><div class="big">📦</div><p>Keep count of what you have at home.<br>Tap − when you use one. Buying adds one.</p></div>`;
+  if (!st.length) return h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
   h += `<div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
     return `<div class="row srow${x.qty===0?' zero':''}"><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || '📦')}</span>
@@ -984,6 +1015,7 @@ document.addEventListener('click', async ev => {
   }
   if (a === 'edit') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'to_stock') { ev.stopPropagation(); const i = state.items.find(x=>x.id===el.dataset.id); if (!i) return; await act('stock_change', {p_name:i.name, p_delta:1}, `“${i.name}” added to Stock`); return; }
+  if (a === 'st_pick') { const n = el.dataset.n; const inp = $('st_name'); if (inp) inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock`); return; }
   if (a === 'st_add') {
     const inp = $('st_name'); const n = canon(inp.value); if (!n) { toast('Enter a name'); return; }
     inp.value = ''; await act('stock_change', {p_name:n, p_delta:1}, `“${n}” added to Stock`); return;
@@ -1003,6 +1035,7 @@ document.addEventListener('click', async ev => {
   if (a === 'del') { ev.stopPropagation(); const id = el.dataset.id; if (armed !== 'del:'+id) { arm('del:'+id); return; } armed = null; await act('delete_item', {p_id:id}, 'Deleted'); return; }
   if (a === 'memo') { ev.stopPropagation(); editSheet(el.dataset.id); return; }
   if (a === 'm_save') { const id = el.closest('.sb').dataset.id; el.disabled = true; const r = await act('update_item', {p_id:id, p_note:$('m_note').value.trim()}, 'Memo saved'); el.disabled = false; if (r) closeSheet(); return; }
+  if (a === 'clear_now') { armed = null; el.disabled = true; try{ await act('clear_done', {}, 'Cleared'); } finally { el.disabled = false; } return; }
   if (a === 'clear') { if (armed !== 'clear') { arm('clear'); return; } armed = null; await act('clear_done', {}, 'Cleared'); return; }
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
   if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
@@ -1053,7 +1086,7 @@ async function sendMsg(){
   const r = await act('post_message', {p_actor:me, p_body:v});
   if (!r) i.value = v;
 }
-document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') render(true); });
+document.addEventListener('input', ev => { if (ev.target.id === 'a_name') drawAdd(); else if (ev.target.id === 'st_name') { if ($('st_body')) $('st_body').innerHTML = stockBody(); } });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
   if (ev.target.id === 'a_name') { ev.preventDefault(); document.querySelector('[data-act="a_add"]').click(); }
