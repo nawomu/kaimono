@@ -9,3 +9,8 @@
 | cabbage.jpg | キャベツ | Markus Winkler | https://unsplash.com/photos/a-white-cabbage-on-a-white-background-mnvg5fzz-oQ |
 | tomato.jpg | トマト | Mockup Graphics | https://unsplash.com/photos/p2rK7z3YOEU |
 | cherrytomato.jpg | ミニトマト | Tony Chen | https://unsplash.com/photos/a-bunch-of-cherry-tomatoes-on-a-white-surface-GfAS2T7-59Q |
+
+## QRコード
+
+- `qrcode.js`：QR Code Generator for JavaScript（Kazuhiko Arase、MIT ライセンス）https://github.com/kazuhikoarase/qrcode-generator
+  「QRコード」は株式会社デンソーウェーブの登録商標です。
