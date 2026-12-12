@@ -35,3 +35,9 @@
 - img/tofu2.jpg — 豆腐・絹ごし豆腐：阿部さんが撮った写真（2026-12-12）。黒い皿ごと四角く切り出し。出典の表記は不要。
 - img/shiitake.jpg — しいたけ：阿部さんが撮った写真（2026-12-12）。背景を白く切り抜き。出典の表記は不要。
 - img/enoki.jpg — えのき：阿部さんが撮った写真（2026-12-12）。木の台ごと四角く切り出し。出典の表記は不要。
+
+## AI で作った写真（2026-12-12）
+
+Canva の画像づくり（AI）で作成。実在の商品ではなく、ロゴや商品名は入れていない。
+
+牛乳（img/milk.jpg）、パン（img/bread.jpg）、鶏もも（img/chicken_thigh.jpg）、鮭（img/salmon.jpg）、トイレットペーパー（img/toilet_paper.jpg）、シャンプー（img/shampoo.jpg）、バター（img/butter.jpg）、お米（img/rice.jpg）、しょうゆ（img/soy_sauce.jpg）、豚バラ（img/pork_belly.jpg）、豚こま（img/pork_koma.jpg）、豚ロース（img/pork_loin.jpg）、豚ひき肉（img/pork_mince.jpg）、鶏むね（img/chicken_breast.jpg）、手羽先（img/chicken_wings.jpg）、ウインナー（img/wiener.jpg）、ベーコン（img/bacon.jpg）、ハム（img/ham.jpg）、さば（img/saba.jpg）、さんま（img/sanma.jpg）、ぶり（img/buri.jpg）、えび（img/shrimp.jpg）、いか（img/squid.jpg）、あさり（img/asari.jpg）、しらす（img/shirasu.jpg）、豆乳（img/soy_milk.jpg）、チーズ（img/cheese.jpg）、スライスチーズ（img/sliced_cheese.jpg）、ヨーグルト（img/yogurt.jpg）、生クリーム（img/cream.jpg）、パスタ（img/pasta.jpg）、そば（img/soba.jpg）、うどん（img/udon.jpg）、シリアル（img/cereal.jpg）、もち（img/mochi.jpg）、小麦粉（img/flour.jpg）、ラーメン（img/ramen.jpg）、納豆（img/natto.jpg）、油揚げ（img/aburaage.jpg）、こんにゃく（img/konnyaku.jpg）、おにぎり（img/onigiri.jpg）、ティッシュ（img/tissue.jpg）、キッチンペーパー（img/kitchen_paper.jpg）、食器用洗剤（img/dish_soap.jpg）、洗濯洗剤（img/laundry.jpg）、柔軟剤（img/softener.jpg）、ボディソープ（img/body_soap.jpg）、ハンドソープ（img/hand_soap.jpg）、歯ブラシ（img/toothbrush.jpg）、歯みがき粉（img/toothpaste.jpg）、ゴミ袋（img/garbage_bags.jpg）、スポンジ（img/sponge.jpg）、ラップ（img/wrap.jpg）、アルミホイル（img/foil.jpg）、保存袋（img/zip_bags.jpg）、マスク（img/mask.jpg）、電池（img/battery.jpg）
