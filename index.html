@@ -155,6 +155,8 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .lrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;font-size:17px;border-top:1px solid var(--line)}
 .lrow:first-child{border-top:0}
 .lrow .ck{width:20px;color:var(--accent);font-weight:700}
+.grp{margin:18px 4px 8px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.4px}
+.grp:first-child{margin-top:4px}
 #title{cursor:pointer;min-width:0;box-sizing:border-box;padding-right:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hrow{position:relative;min-height:36px}
 #scr{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:17px;font-weight:700;color:var(--ink);pointer-events:none;letter-spacing:.3px}
@@ -213,7 +215,7 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.55'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.56'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -844,23 +846,26 @@ function stockBody(){
 }
 function setHtml(){
   const arm = armed === 'leave';
-  return `<div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
-      <p>Shown on purchases and messages.</p></div>
+  return `<h3 class="grp">This list · ${esc((state.household && state.household.name) || '')}</h3>
     <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something on this list.</p></div>
     <div class="card"><h2>Invite to this list</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
       ${inviteBtns()}
       <div class="qr" data-qr="${esc(inviteUrl())}"></div>
       <p>This link is the key to this list. Send it to family, or let them scan the QR code. Anyone with the link can read and edit.</p></div>
+    <div class="card"><h2>Leave this list</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'Tap again to leave':'Leave list'}</button>
+      <p>Removes this list from all your devices. The list itself is kept for the other members, and you can rejoin with the invite link.</p></div>
+    <h3 class="grp">You</h3>
+    <div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
+      <p>Shown on purchases and messages.</p></div>
     <div class="card" id="s_dev"><h2>My devices</h2>
       <p style="margin-top:0">Use all your lists on your phone and computer. Scan this with your other device, or open the link there.</p>
       ${pid() ? `<div class="qr" data-qr="${esc(deviceUrl())}"></div>
       <div class="line"><button class="btn" data-act="p_copy" style="flex:1">Copy my link</button><a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': my devices link') + '&body=' + encodeURIComponent('Open this on my other device:\n' + deviceUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email to me</a></div>
       <p>This is your personal key. Keep it to yourself. To share a list with family, use “Invite to this list”.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
+    <h3 class="grp">App</h3>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
     <div class="card"><h2>App update</h2><button class="btn ghost" data-act="s_update">Check for update</button>
-      <p>Updates automatically when opened. Version: ${BUILD}</p></div>
-    <div class="card"><h2>Stop using this list on this device</h2><button class="btn danger${arm?' arm':''}" data-act="s_leave">${arm?'Tap again to leave':'Leave list'}</button>
-      <p>List data is kept. You can rejoin with the invite link.</p></div>`;
+      <p>Updates automatically when opened. Version: ${BUILD}</p></div>`;
 }
 
 /* ---------- シート ---------- */
