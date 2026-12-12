@@ -56,7 +56,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:c
 .row .body{flex:1;min-width:0}
 .row button.emo{padding:0;border:0;display:block;cursor:pointer}
 .noemo{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block}
-.row .emo:has(.noemo){background:transparent;line-height:0}
+.row .emo:has(.noemo){line-height:0}
 .row .emo .noemo,.row.done .emo .noemo{width:100%;height:100%;vertical-align:top;margin:0}
 .row .emo img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
 .tile .e img{width:52px;height:52px;object-fit:cover;border-radius:10px;display:inline-block;vertical-align:middle}
@@ -200,12 +200,12 @@ main::-webkit-scrollbar,.sb::-webkit-scrollbar{display:none}
 .shint span{font-size:22px;line-height:1}
 /* 画面ごとの差し色：List＝オレンジ、Stock＝青緑、History＝茶、Chat＝ベージュ。背景は変えない。下の＋はいつもオレンジ */
 #app[data-tab=stock]{--accent:#2fa7a0;--soft:#1c3533}
-#app[data-tab=hist]{--accent:#b9783f;--soft:#3a2a1c}
-#app[data-tab=talk]{--accent:#d3b274;--accent-ink:#2b2114;--soft:#3a3323}
+#app[data-tab=hist]{--accent:#a85f3f;--soft:#3d251b}
+#app[data-tab=talk]{--accent:#ebd296;--accent-ink:#2b2114;--soft:#3d3620}
 #app nav{--accent:#ee6c35;--accent-ink:#fff}
 nav button.tab[data-t=stock].on{color:#2fa7a0}
-nav button.tab[data-t=hist].on{color:#c98a4f}
-nav button.tab[data-t=talk].on{color:#d3b274}
+nav button.tab[data-t=hist].on{color:#c4775a}
+nav button.tab[data-t=talk].on{color:#ebd296}
 .row .stk{border-color:#2fa7a0;color:#58c4bd}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
@@ -306,7 +306,7 @@ nav button.tab[data-t=talk].on{color:#d3b274}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.79'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.80'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -856,7 +856,7 @@ const NOEMO = (() => {   // ホーム画面のアイコン（LOGO_SVG）と同�
   const body = el.filter(e => /stroke-width="10"/.test(e)), z = el.filter(e => /fill="#fff"/.test(e)), wh = el.filter(e => /^<circle/.test(e));
   const paint = (e, fill, stroke, sw) => e.replace(/ class="[^"]*"/, '').replace(/ fill="[^"]*"/, m => / fill="none"/.test(m) ? m : ` fill="${fill}"`).replace(/ stroke="[^"]*"/, '').replace(/ stroke-(?:width|linejoin|linecap)="[^"]*"/g, '').replace(/\/>$/, ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`);
   // 試し：カートはやめて、Z のロゴだけを線で（NOEMO_Z を false にするとカートの線画に戻る）
-  if (NOEMO_PLUS) return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect x="3" y="3" width="174" height="174" rx="43" fill="#121110" stroke="#39342f" stroke-width="5"/><path transform="translate(90 90) scale(.8) translate(-90 -90)" d="M77 42H103V77H138V103H103V138H77V103H42V77H77Z" fill="none" stroke="#a39d95" stroke-width="8.5" stroke-linejoin="round"/></svg>`;   // 黒っぽい四角に、グレーの＋の縁取り（白い四角は暗い画面で目立ちすぎた）
+  if (NOEMO_PLUS) return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><path transform="translate(90 90) scale(.8) translate(-90 -90)" d="M77 42H103V77H138V103H103V138H77V103H42V77H77Z" fill="#9a948c" stroke="#9a948c" stroke-width="6" stroke-linejoin="round"/></svg>`;   // グレー一色の＋。四角の色は、ほかの絵と同じ（うっすら茶色）
   if (NOEMO_Z) return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><g transform="translate(90 90) scale(2.9) translate(-1 4.5)">` + z.map(e => paint(e, G, G, 3.4)).join('') + z.map(e => paint(e, B, B, 0)).join('') + `</g></svg>`;
   return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><g transform="${g[1]}">`
     + body.map(e => paint(e, G, G, 10 + W)).join('') + body.map(e => paint(e, B, B, 10 - W)).join('')
