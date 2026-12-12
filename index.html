@@ -253,7 +253,8 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .mascot button{position:relative}
 .mascot.go{overflow:visible}
 .mascot.go .cart{animation:m-zoom .32s cubic-bezier(.5,0,.9,.4) forwards}
-.mascot.go .wh{animation-duration:.14s}
+.mascot.go .wh,.mascot.back .wh{animation-duration:.14s}
+.mascot.back .cart{animation:m-in .6s cubic-bezier(.1,.7,.3,1) both}
 .mascot .puff{position:absolute;left:50%;top:56%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#6f6963;opacity:0;pointer-events:none}
 .mascot.go .puff{animation:m-puff 1.5s cubic-bezier(.2,.6,.3,1) forwards}
 .mascot.go .p1{--x:-18px;--y:-10px;--s:2.6}
@@ -264,6 +265,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .mascot.go .p6{--x:-34px;--y:-40px;--s:1.7;animation-delay:.16s;background:#7b756e}
 .mascot.go .p7{--x:-88px;--y:2px;--s:1.5;animation-delay:.2s}
 @keyframes m-zoom{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-7px) rotate(-5deg)}100%{transform:translateX(110vw) rotate(-9deg)}}
+@keyframes m-in{0%{transform:translateX(-110vw) rotate(6deg)}80%{transform:translateX(6px) rotate(-3deg)}100%{transform:translateX(0) rotate(0)}}
 @keyframes m-rock{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 @keyframes m-puff{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.96}60%{opacity:.9;transform:translate(calc(var(--x)*.85),calc(var(--y)*.85)) scale(calc(var(--s)*.9))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) - 10px)) scale(var(--s))}}
 @keyframes wspin{to{transform:rotate(360deg)}}
@@ -279,7 +281,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 <div id="onb" class="hide"></div>
 <div id="app" class="hide">
   <header>
-    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="Switch list">BuyMemoZ</h1><span id="scr" aria-live="polite">List</span><span id="dot" class="dot" role="status">Offline</span><button id="gear" class="xbtn gear" data-act="tab" data-t="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9.84 5.03L10.38 2.54L13.62 2.54L14.16 5.03L15.41 5.54L17.54 4.16L19.84 6.46L18.46 8.59L18.97 9.84L21.46 10.38L21.46 13.62L18.97 14.16L18.46 15.41L19.84 17.54L17.54 19.84L15.41 18.46L14.16 18.97L13.62 21.46L10.38 21.46L9.84 18.97L8.59 18.46L6.46 19.84L4.16 17.54L5.54 15.41L5.03 14.16L2.54 13.62L2.54 10.38L5.03 9.84L5.54 8.59L4.16 6.46L6.46 4.16L8.59 5.54Z"/><circle cx="12" cy="12" r="3.1"/></svg></button><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="Close settings">✕</button></div>
+    <div class="hrow"><h1 id="title" data-act="lists" role="button" aria-label="Switch group">BuyMemoZ</h1><span id="scr" aria-live="polite">List</span><span id="dot" class="dot" role="status">Offline</span><button id="gear" class="xbtn gear" data-act="tab" data-t="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9.84 5.03L10.38 2.54L13.62 2.54L14.16 5.03L15.41 5.54L17.54 4.16L19.84 6.46L18.46 8.59L18.97 9.84L21.46 10.38L21.46 13.62L18.97 14.16L18.46 15.41L19.84 17.54L17.54 19.84L15.41 18.46L14.16 18.97L13.62 21.46L10.38 21.46L9.84 18.97L8.59 18.46L6.46 19.84L4.16 17.54L5.54 15.41L5.03 14.16L2.54 13.62L2.54 10.38L5.03 9.84L5.54 8.59L4.16 6.46L6.46 4.16L8.59 5.54Z"/><circle cx="12" cy="12" r="3.1"/></svg></button><button id="xbtn" class="xbtn hide" data-act="tab" data-t="list" aria-label="Close settings">✕</button></div>
     <div class="seg" id="viewseg">
       <button data-act="view" data-v="cat">Category</button>
       <button data-act="view" data-v="pri">Priority</button>
@@ -309,7 +311,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.85'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.86'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -482,21 +484,21 @@ function listsSheet(){
   const ls = getLists(), sh = shown();
   const cur = state.household && state.household.name;
   if (cur) for (const l of ls) if (l.t === token && !l.name) l.name = cur; // 作った直後は名前がまだ保存されていないことがある
-  openSheet(`<div class="sh"><b>My lists</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
+  openSheet(`<div class="sh"><b>My groups</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
     <div class="sb">
-      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'list')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'list')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New list</button></div>
-      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that list. Tap the circles to show several lists together. Drag ≡ to reorder. ' : ''}🗑 removes a list from your devices only. It stays for the other members.</p>
+      <div class="sec" style="margin-bottom:16px">${ls.map(l=>{ const la = armed === 'lleave:' + l.t; return `<div class="lrow" data-t="${l.t}"><button class="ckb${sh.includes(l.t)?' on':''}" data-act="l_show" data-t="${l.t}" role="checkbox" aria-checked="${sh.includes(l.t)}" aria-label="Show ${esc(l.name||'group')} on the List screen"></button><button class="lnm" data-act="l_pick" data-t="${l.t}">${esc(l.name||'(no name)')}</button>${la ? `<button class="xbtn sm" data-act="l_unarm" aria-label="Cancel">✕</button><button class="ed arm" data-act="l_leave" data-t="${l.t}" style="flex:none;height:30px;padding:0 14px;margin:0 8px 0 6px;border-radius:999px;background:#b71c1c;color:#fff;font-size:13px;font-weight:700">Leave</button>` : `<button class="ltr" data-act="l_leave" data-t="${l.t}" aria-label="Leave ${esc(l.name||'group')}">🗑</button>${ls.length > 1 ? `<span class="drag" aria-label="Drag to reorder" role="button">≡</span>` : ''}`}</div>`; }).join('')}<button class="laddrow" data-act="l_add"><span class="pl">＋</span>New group</button></div>
+      <p style="margin:-8px 4px 14px;color:var(--sub);font-size:13px">${ls.length > 1 ? 'Tap a name to open that group. Tap the circles to show several groups together. Drag ≡ to reorder. ' : ''}🗑 removes a group from your devices only. It stays for the other members.</p>
       <div class="card" id="inv_card">${invCardHtml()}</div>
     </div>`);
   $('sheet').classList.add('tall');
 }
 function newListSheet(){
-  openSheet(`<div class="sh"><b>New list</b><button class="xbtn" data-act="lists" aria-label="Back to my lists">✕</button></div>
+  openSheet(`<div class="sh"><b>New group</b><button class="xbtn" data-act="lists" aria-label="Back to my groups">✕</button></div>
     <div class="sb">
       <div class="card"><h2>Name</h2><div class="line"><input type="text" id="l_new" maxlength="40" placeholder="e.g. Private, Parents" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="l_create">Create</button></div>
-        <p>A list is one shared memo. Make one for family, one for work, one just for you.</p>
-        <p>Only people with the invite link can see a list. Share the link with no one to keep it private.</p>
-        <p>You can show several lists together on one screen, and switch any time.</p></div>
+        <p>A group is one shared shopping memo. Make one for family, one for work, one just for you.</p>
+        <p>Only people with the invite link can see a group. Share the link with no one to keep it private.</p>
+        <p>You can show several groups together on one screen, and switch any time.</p></div>
       <div class="card"><h2>Join with a link</h2><div class="line"><input type="text" id="l_link" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off"><button class="btn ghost" data-act="l_join">Join</button></div>
         <p>Got an invite link from family? Paste it here.</p></div>
     </div>`);
@@ -561,7 +563,7 @@ async function syncAndApply(force){
   const r = await syncProfile(force); if (!r) return r;
   if (r.lostCurrent) {
     const rest = getLists();
-    if (rest.length) { toast('This list was removed on another device'); switchTo(rest[0].t); }
+    if (rest.length) { toast('This group was removed on another device'); switchTo(rest[0].t); }
     else { clearInterval(timer); token = null; store.del('kl_token'); putTokenInUrl(); closeSheet(); onboard(); }
   } else if (r.changed && tab === 'set') render();
   return r;
@@ -602,7 +604,7 @@ function invCardHtml(){
   const ls = getLists(); if (!ls.some(l => l.t === invTo)) invTo = token;
   const nm = l => esc(l.name || (l.t ? listName(l.t) : '') || '(no name)');
   const head = ls.length > 1
-    ? `<h2 class="invh">Invite to <span class="invsel"><select id="inv_to" aria-label="List to invite to">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
+    ? `<h2 class="invh">Invite to <span class="invsel"><select id="inv_to" aria-label="Group to invite to">${ls.map(l => `<option value="${l.t}"${l.t===invTo?' selected':''}>${nm(l)}</option>`).join('')}</select></span></h2>`
     : `<h2>Invite to “${nm(ls[0] || {})}”</h2>`;
   return `${head}${inviteBtns(invTo)}
         <div class="qr" data-qr="${esc(inviteUrl(invTo))}"></div>
@@ -610,7 +612,7 @@ function invCardHtml(){
 }
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'inv_to') { invTo = ev.target.value; const c = $('inv_card'); if (c) c.innerHTML = invCardHtml(); } });
 function inviteBtns(t){
-  const mail = 'mailto:?subject=' + encodeURIComponent(APP_NAME + ': join my shopping list') + '&body=' + encodeURIComponent('Open this link to join the list:\n' + inviteUrl(t));
+  const mail = 'mailto:?subject=' + encodeURIComponent(APP_NAME + ': join my shopping group') + '&body=' + encodeURIComponent('Open this link to join our shopping group:\n' + inviteUrl(t));
   return `<div class="line"><button class="btn" data-act="s_copy" data-t="${t||token}" style="flex:1">Copy link</button>${navigator.share?`<button class="btn ghost" data-act="s_share" data-t="${t||token}" style="flex:1">Share</button>`:''}<a class="btn ghost" href="${esc(mail)}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>`;
 }
 function appUrl(){ const u = new URL(location.href); u.search=''; u.hash=''; return u.toString(); }   // アプリそのもののリンク（リストの鍵は入れない）
@@ -641,20 +643,20 @@ function onboard(msg){
   const o = $('onb'); o.classList.remove('hide');
   const nameField = `<div class="f"><label for="o_me">Your name (e.g. Dad, Mom)</label><input type="text" id="o_me" maxlength="20" value="${esc(me)}" autocomplete="off"></div>`;
   if (token) {
-    o.innerHTML = `<div class="logo">${LOGO_SVG}</div><h1>${APP_NAME}</h1><p class="lead">Join the shared list</p>
+    o.innerHTML = `<div class="logo">${LOGO_SVG}</div><h1>${APP_NAME}</h1><p class="lead">Join the shared group</p>
       <div class="card"><div id="o_names"></div>${nameField}<button class="btn" data-act="o_join" style="width:100%">Start</button></div>
-      <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">Use another list</button></p>`;
+      <p class="lead"><button data-act="o_reset" style="text-decoration:underline;color:var(--sub)">Use another group</button></p>`;
     knownNames(token);
   } else {
-    o.innerHTML = `<div class="logo">${LOGO_SVG}</div><h1>${APP_NAME}</h1><p class="lead">One shopping list for the whole family</p>
+    o.innerHTML = `<div class="logo">${LOGO_SVG}</div><h1>${APP_NAME}</h1><p class="lead">A shopping memo for your family or group</p>
       ${msg ? `<div class="card" style="border-color:var(--warn)">${esc(msg)}</div>` : ''}
-      <div class="card"><h2>Already have a list?</h2>
-        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">On a device that has your lists, open Settings → My devices and scan the QR code with this device. Or paste a link here.</p>
+      <div class="card"><h2>Already in a group?</h2>
+        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">On a device that has your groups, open Settings → My devices and scan the QR code with this device. Or paste a link here.</p>
         <div class="f"><label for="o_link">Paste a link (My devices link or invite link)</label><input type="text" id="o_link" autocomplete="off" autocapitalize="off"></div>
-        <button class="btn" data-act="o_paste" style="width:100%">Open my list</button></div>
-      <div class="card"><h2>New list</h2>
-        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">First time? Start a new list.</p>
-        <div class="f"><label for="o_house">List name (e.g. Home)</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
+        <button class="btn" data-act="o_paste" style="width:100%">Open my group</button></div>
+      <div class="card"><h2>New group</h2>
+        <p style="margin:0 0 10px;color:var(--sub);font-size:14px">First time? Start a new group.</p>
+        <div class="f"><label for="o_house">Group name (e.g. Home, Family)</label><input type="text" id="o_house" maxlength="40" autocomplete="off"></div>
         ${nameField}
         <button class="btn ghost" data-act="o_create" style="width:100%">Create</button></div>`;
   }
@@ -700,7 +702,7 @@ async function onbAct(a, btn){
   try{
     if (a==='o_create'){
       const hn = ($('o_house').value||'').trim();
-      if (!hn) { toast('Enter a list name'); return; }
+      if (!hn) { toast('Enter a group name'); return; }
       token = await rpc('create_household', {p_name: hn}); rememberList(token, hn);   // 名前をすぐ覚える（最初の読み込み前に My lists を開いても名前が出る）
     } else {
       await rpc('get_state', {p_token: token});
@@ -874,7 +876,7 @@ function render(force){
   const j = JSON.stringify(state) + '|' + Object.keys(photos).length + '|' + chatTo + '|' + (tab==='talk' ? store.get('kl_memos') + store.get('kl_lists') : '') + '|' + tab + '|' + view + '|' + [...collapsed].join(',') + '|' + me + '|' + (armed||'') + '|' + (store.get('kl_show')||'') + '|' + token + '|' + (shown().length > 1 ? JSON.stringify(others) : '');
   if (!force && j === lastJson) return;
   lastJson = j;
-  { const n = shown().length; $('title').textContent = ((tab === 'list' || tab === 'stock' || tab === 'hist') && n > 1 ? n + ' lists' : ((state.household && state.household.name) || APP_NAME)) + ' ▾'; }
+  { const n = shown().length; $('title').textContent = ((tab === 'list' || tab === 'stock' || tab === 'hist') && n > 1 ? (n === getLists().length ? 'All' : n + ' groups') : ((state.household && state.household.name) || APP_NAME)) + ' ▾'; }
   document.querySelectorAll('nav .tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   $('main').dataset.tab = tab; $('app').dataset.tab = tab;
   $('title').style.visibility = tab === 'set' ? 'hidden' : '';   // Settings では左上のリスト切り替えを出さない（押すと別の画面に見えてしまう）。切り替えは「Manage lists」から
@@ -925,11 +927,11 @@ function secHtml(key, title, arr, extra){
   return `<div class="sec"><div style="display:flex;align-items:center"><button class="sech" data-act="fold" data-k="${key}"><span class="chev">${c?'▶':'▼'}</span>${title}<span class="cnt">${arr.length}</span></button>${extra||''}</div>${c?'':arr.map(rowHtml).join('')}</div>`;
 }
 // List の下の空いたところに、小さな跳ねるカート。タップ2回で隠せる。Settings でまた出せる
+let mascotBusy = false;
 const mascotOn = () => store.get('kl_mascot') !== '0';
 function mascotHtml(){
   if (!mascotOn()) return '';
-  const arm = armed === 'mascot';
-  return `<div class="mascot"><button data-act="m_tap" aria-label="${arm ? 'Tap again to hide the cart' : 'BuyMemoZ cart'}">${LOGO_SVG}</button>${arm ? `<p>Hide the cart? Tap it again.<br>You can show it again in Settings.</p>` : ''}</div>`;
+  return `<div class="mascot"><button data-act="m_tap" aria-label="BuyMemoZ cart">${LOGO_SVG}</button></div>`;
 }
 function listHtml(){ return listBody() + mascotHtml(); }
 function listBody(){
@@ -1097,29 +1099,29 @@ function stockRows(q, multi){
   return h;
 }
 function setHtml(){
-  return `<h3 class="grp">This list · ${esc((state.household && state.household.name) || '')}</h3>
-    <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something on this list.</p></div>
-    <div class="card"><h2>Invite to this list</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
+  return `<h3 class="grp">This group · ${esc((state.household && state.household.name) || '')}</h3>
+    <div class="card"><h2>Members</h2><div class="chips" id="s_members" style="flex-wrap:wrap;overflow:visible">${membersHtml()}</div><p>Names that added or bought something in this group.</p></div>
+    <div class="card"><h2>Invite to this group</h2><div class="f"><input type="text" id="s_link" readonly value="${esc(inviteUrl())}"></div>
       ${inviteBtns()}
       <div class="qr" data-qr="${esc(inviteUrl())}"></div>
-      <p>This link is the key to this list. Send it to family, or let them scan the QR code. Anyone with the link can read and edit.</p></div>
-    <div class="card"><h2>List name</h2><div class="line"><input type="text" id="s_house" maxlength="40" value="${esc((state.household && state.household.name) || '')}" autocomplete="off"><button class="btn" data-act="s_rename">Save</button></div>
+      <p>This link is the key to this group. Send it to family, or let them scan the QR code. Anyone with the link can read and edit.</p></div>
+    <div class="card"><h2>Group name</h2><div class="line"><input type="text" id="s_house" maxlength="40" value="${esc((state.household && state.household.name) || '')}" autocomplete="off"><button class="btn" data-act="s_rename">Save</button></div>
       <p>Changes the name for every member.</p></div>
-    <div class="card"><h2>Manage lists</h2><button class="btn ghost" data-act="lists">Open my lists</button>
-      <p>Switch, reorder, or remove a list from your devices.</p></div>
+    <div class="card"><h2>Manage groups</h2><button class="btn ghost" data-act="lists">Open my groups</button>
+      <p>Switch, reorder, or remove a group from your devices.</p></div>
     <h3 class="grp">You</h3>
     <div class="card"><h2>Your name</h2><div class="line"><input type="text" id="s_me" maxlength="20" value="${esc(me)}" autocomplete="off"><button class="btn" data-act="s_name">Save</button></div>
       <p>Shown on purchases and messages.</p></div>
     <div class="card" id="s_dev"><h2>My devices</h2>
-      <p style="margin-top:0">Use all your lists on your phone and computer. Scan this with your other device, or open the link there.</p>
+      <p style="margin-top:0">Use all your groups on your phone and computer. Scan this with your other device, or open the link there.</p>
       ${pid() ? `<div class="qr" data-qr="${esc(deviceUrl())}"></div>
       <div class="line"><button class="btn" data-act="p_copy" style="flex:1">Copy my link</button><a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': my devices link') + '&body=' + encodeURIComponent('Open this on my other device:\n' + deviceUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email to me</a></div>
-      <p>This is your personal key. Keep it to yourself. To share a list with family, use “Invite to this list”.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
+      <p>This is your personal key. Keep it to yourself. To share with family, use “Invite to this group”.</p>` : `<p>Getting ready… open Settings again in a moment.</p>`}</div>
     <h3 class="grp">App</h3>
     <div class="card" id="s_tell"><h2>Tell a friend</h2>
       <div class="line"><button class="btn" data-act="t_copy" style="flex:1">Copy link</button>${navigator.share?'<button class="btn ghost" data-act="t_share" style="flex:1">Share</button>':''}<a class="btn ghost" href="${esc('mailto:?subject=' + encodeURIComponent(APP_NAME + ': a simple shopping memo') + '&body=' + encodeURIComponent('Try this simple shopping memo app. Free, no sign-up:\n' + appUrl()))}" style="flex:1;text-align:center;text-decoration:none">Email</a></div>
       <div class="qr" data-qr="${esc(appUrl())}"></div>
-      <p>Shares the app only, not your lists. They start with their own empty list.</p></div>
+      <p>Shares the app only, not your groups. They start with their own new group.</p></div>
     <div class="card"><h2>Cart on the List</h2><div class="line" style="align-items:center"><button class="btn ghost" data-act="m_toggle">${mascotOn() ? 'Hide the cart' : 'Show the cart'}</button><span class="mcart${mascotOn() ? '' : ' off'}">${LOGO_SVG}</span></div>
       <p>The little cart that rolls along under your list.</p></div>
     <div class="card"><h2>Use like an app on iPhone</h2><p style="margin-top:0">Open this page in Safari, tap Share, then “Add to Home Screen”. Enter your name again when you open it from the new icon.</p></div>
@@ -1342,7 +1344,7 @@ document.addEventListener('click', async ev => {
   if (a === 'st_to') { activate(el.dataset.t); drawStockTo(); const i = $('st_name'); if (i) i.focus(); return; }
   if (a === 'a_to') { activate(el.dataset.t); drawAddTo(); drawAdd(); return; }
   if (a === 'l_create') {
-    const nm = ($('l_new').value||'').trim(); if (!nm) { toast('Enter a list name'); return; }
+    const nm = ($('l_new').value||'').trim(); if (!nm) { toast('Enter a group name'); return; }
     el.disabled = true;
     try{ const t = await rpc('create_household', {p_name: nm}); rememberList(t, nm); switchTo(t); toast(`“${nm}” created`); }
     catch(e){ toast(errMsg(e)); el.disabled = false; }
@@ -1401,14 +1403,16 @@ document.addEventListener('click', async ev => {
   if (a === 'a_add') { const inp = $('a_name'); const n = canon(inp.value); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
   if (a === 'zoom_close') { const d = $('lb'); if (d) d.remove(); return; }
   if (a === 'm_tap') {
-    if (armed !== 'mascot') { arm('mascot'); return; }
-    armed = null; clearTimeout(armTimer);
-    // 煙をぽんと出しながら、右へびゅーんと走り去る。走り終わってから隠す
-    const m = el.closest('.mascot'), done = () => { store.set('kl_mascot', '0'); render(true); toast('Hidden. Show it again in Settings'); };
-    if (!m || m.classList.contains('go')) return;
-    const p = m.querySelector('p'); if (p) p.remove();
+    // タップ → 煙を出して右へ走り去る → 煙が消えたら案内の文 → 左から戻ってきて真ん中で止まり、またガタゴト。消すのは Settings から
+    if (mascotBusy) return; mascotBusy = true;
+    const M = () => document.querySelector('.mascot');
+    let m = M(); if (!m) { mascotBusy = false; return; }
     el.insertAdjacentHTML('beforeend', '<i class="puff p1"></i><i class="puff p2"></i><i class="puff p3"></i><i class="puff p4"></i><i class="puff p5"></i><i class="puff p6"></i><i class="puff p7"></i>');
-    m.classList.add('go'); setTimeout(done, 1750); return;
+    m.classList.add('go');
+    setTimeout(() => { m = M(); if (!m) return; m.querySelectorAll('.puff').forEach(x => x.remove()); if (!m.querySelector('p')) m.insertAdjacentHTML('beforeend', '<p>To hide this cart, go to Settings.</p>'); m.classList.remove('go'); m.classList.add('back'); }, 1550);
+    setTimeout(() => { m = M(); if (m) m.classList.remove('back'); mascotBusy = false; }, 2250);
+    setTimeout(() => { if (mascotBusy) return; m = M(); const t = m && m.querySelector('p'); if (t) t.remove(); }, 6500);
+    return;
   }
   if (a === 'm_toggle') { store.set('kl_mascot', mascotOn() ? '0' : '1'); render(true); toast(mascotOn() ? 'Cart is back on the List' : 'Cart hidden'); return; }
   if (a === 'e_photo') { $('e_file').click(); return; }
@@ -1461,7 +1465,7 @@ document.addEventListener('click', async ev => {
   if (a === 's_share') { try{ await navigator.share({title: APP_NAME, text: 'Shopping list invite', url: inviteUrl(el.dataset.t)}); }catch(e){} return; }
   if (a === 's_update') { checkUpdate(true); return; }
   if (a === 's_rename') {
-    const v = ($('s_house').value||'').trim().slice(0,40); if (!v) { toast('Enter a list name'); return; }
+    const v = ($('s_house').value||'').trim().slice(0,40); if (!v) { toast('Enter a group name'); return; }
     el.disabled = true;
     try{ await rpc('rename_household', {p_token: token, p_name: v}); if (state.household) state.household.name = v; store.set('kl_cache_'+token, JSON.stringify(state)); rememberList(token, v); if (document.activeElement) document.activeElement.blur(); toast('Saved'); render(true); }
     catch(e){ toast(errMsg(e)); }
