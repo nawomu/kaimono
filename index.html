@@ -234,13 +234,12 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 .skq b.q0{color:#ff6fa5}
 .sknm{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;padding:2px 0}
 .skdel{display:block;margin:8px auto 4px;padding:9px 16px;border-radius:999px;border:1px solid #8a4a44;background:transparent;color:#e39a92;font:inherit;font-size:14px}
-.sgrp{background:#262321;border:1px solid #3d3833;border-radius:18px;padding:2px 8px 8px;margin:0 -4px 16px}
-.sgrp .lhead{margin:2px 0 2px;color:var(--ink)}
-.sgrp .sec{background:#1b1a19;margin-bottom:8px}
-.sgrp .row.swiping,.sgrp .row.swback{background:#1b1a19}
-.sgrp .sadd{margin:0;border-color:#4a443e}
-.sgrp .lhead.shut{margin-bottom:-6px}
+.sgrp{margin:0 0 14px}
+.sgrp .lhead{color:var(--ink)}
+.sgrp .lhead.shut{margin-bottom:0}
 .sadd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;margin:6px 0 4px;border:1px dashed var(--line);border-radius:14px;background:transparent;color:var(--accent);font:inherit;font-size:15px;font-weight:700}
+.sec:has(+ .sadd){margin-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.sec + .sadd{margin:0 0 4px;height:48px;border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--card)}
 .sadd .pl{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
 #sheet[data-tab=stock]{--accent:#2fa7a0;--soft:#1c3533}
 .glab{display:block;margin:14px 0 6px;color:var(--sub);font-size:13px}
@@ -354,7 +353,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.97'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.101'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -497,7 +496,10 @@ function withList(t, fn){
   const keep = state; state = st; rowList = t; picPhotos = cachedPhotos(t);
   try{ return fn(); } finally { state = keep; rowList = ''; picPhotos = null; }
 }
-function listName(t){ const st = stateOf(t); return (st && st.household && st.household.name) || (getLists().find(l=>l.t===t)||{}).name || '(no name)'; }
+function listName(t){   // 今読み込んである分の名前 → この端末が覚えている名前 → 古い控えの名前、の順（ほかの端末で名前を変えたときに古い控えが勝たないように）
+  const live = t === token ? state : others[t], c = live ? null : cachedState(t);
+  return (live && live.household && live.household.name) || (getLists().find(l=>l.t===t)||{}).name || (c && c.household && c.household.name) || '(no name)';
+}
 const lfold = new Set();   // まとめ表示で、一時的にたたんでいるリスト（この端末・開いている間だけ）
 function lheadHtml(t, n){ const f = lfold.has(t); return `<button class="lhead${t===token?' on':''}${f?' shut':''}" data-act="l_fold" data-t="${t}" aria-expanded="${!f}"><span class="lhn">${esc(listName(t))}</span>${f && n ? `<span class="lcnt">${n}</span>` : ''}<span class="lhx"></span></button>`; }
 let othersBusy = false;
@@ -583,6 +585,7 @@ async function syncProfile(force){
     for (const [t, name] of server) {                  // サーバーにあって、この端末にない → 足す
       if (left.has(t) || jset('kl_left').has(t)) continue;   // 取り直しの途中で外したリストを、戻さない
       if (!getLists().some(l => l.t === t)) { rememberList(t, name); changed = true; }
+      else if (name && (getLists().find(l => l.t === t)||{}).name !== name) { rememberList(t, name); changed = true; }   // ほかの端末で名前が変わった
     }
     for (const l of getLists()) {
       if (server.has(l.t)) continue;
@@ -1002,12 +1005,12 @@ function listBody(){
       for (const t of sh) {
         const st = stateOf(t);
         const nm = (st && st.household && st.household.name) || names.get(t) || '(no name)';
-        h += lheadHtml(t, st ? st.items.filter(i=>!i.done).length : 0);
-        if (lfold.has(t)) continue;
-        if (!st) { h += `<p class="lempty">Loading…</p>`; continue; }
+        h += `<div class="sgrp">` + lheadHtml(t, st ? st.items.filter(i=>!i.done).length : 0);
+        if (lfold.has(t)) { h += `</div>`; continue; }
+        if (!st) { h += `<p class="lempty">Loading…</p></div>`; continue; }
         rowStock = st.stock || []; rowList = t; picPhotos = t === token ? photos : cachedPhotos(t);
         const a = st.items.slice().sort((x,y)=> (ci(catOf(x))-ci(catOf(y))) || ord(x,y));
-        h += a.length ? `<div class="sec flat">${a.map(rowHtml).join('')}</div>` : `<p class="lempty">Nothing to buy.</p>`;
+        h += (a.length ? `<div class="sec flat">${a.map(rowHtml).join('')}</div>` : '') + `<button class="sadd" data-act="l_addrow" data-t="${t}"><span class="pl">＋</span>Add</button></div>`;   // グループごとの「＋ Add」：そのグループに足す
       }
     } finally { rowStock = null; rowList = ''; picPhotos = null; }
     return h;
@@ -1136,7 +1139,7 @@ function drawStk(){
 }
 function stockAddSheet(){
   openSheet(`<div class="sh"><b>Add to Stock${shown().length > 1 ? ' · ' + esc(listName(token)) : ''}</b><button class="xbtn" data-act="close" aria-label="Close">✕</button></div>
-    <div class="sb"><div class="line f"><input type="text" id="sa_name" placeholder="Item name (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="sa_add">Add</button></div>
+    <div class="sb"><div class="line f"><input type="text" id="sa_name" placeholder="Item name (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off">${SR ? '<button class="btn ghost mic" id="a_mic" data-act="a_mic" aria-label="Voice input" aria-pressed="false">🎤</button>' : ''}<button class="btn" data-act="sa_add">Add</button></div>
     <div id="sa_body"></div></div>`);
   $('sheet').classList.add('top'); $('back').classList.add('top'); $('sheet').dataset.tab = 'stock';
   drawStockAdd(); $('sa_name').focus();
@@ -1222,11 +1225,17 @@ function setHtml(){
 function fitSheet(){
   const b = $('back'); if (!b.classList.contains('on')) return;
   const vv = window.visualViewport;
-  if (vv) { b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto'; }
+  if (!vv) return;
+  // 文字を打っている間の小さな高さの変化（変換候補の帯が出たり消えたりする分）では動かさない。
+  // 動かすと入力欄の位置がずれて、iPhone が変換候補を消してしまう
+  const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && b.contains(ae);
+  if (typing && fitSheet._h && Math.abs(vv.height - fitSheet._h) < 90 && Math.abs(vv.offsetTop - fitSheet._t) < 2) return;
+  fitSheet._h = vv.height; fitSheet._t = vv.offsetTop;
+  b.style.top = vv.offsetTop + 'px'; b.style.height = vv.height + 'px'; b.style.bottom = 'auto';
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
 function openSheet(html, full){ $('sheet').removeAttribute('data-tab'); $('sheet').classList.remove('tall', 'top'); $('back').classList.remove('top'); $('sheet').classList.toggle('full', !!full); $('sheet').innerHTML = html; $('back').classList.add('on'); $('main').style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; fitSheet(); setTimeout(fitSheet, 350); }
-function closeSheet(){ if (mic) stopMic(); const b = $('back'); b.classList.remove('on'); $('main').style.overflow = ''; b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
+function closeSheet(){ fitSheet._h = 0; if (mic) stopMic(); const b = $('back'); b.classList.remove('on'); $('main').style.overflow = ''; b.style.top = ''; b.style.height = ''; b.style.bottom = ''; document.documentElement.style.overflow = ''; $('sheet').innerHTML = ''; $('sheet').classList.remove('full'); $('sheet').classList.remove('tall'); }
 // シートが開いている間は、後ろの画面を指で動かせないようにする（動かせるのは、シートの中の長い部分だけ）
 document.addEventListener('touchmove', ev => {
   if (!$('back').classList.contains('on')) return;
@@ -1304,25 +1313,28 @@ function splitSpoken(text){
   return {items: [...new Set(items)], rest: rest.join(' ')};
 }
 let mic = null, micOn = false;
-function stopMic(){ micOn = false; const r = mic; mic = null; if (r) { try{ r.onend = null; r.stop(); }catch(e){} } const b = $('a_mic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } const i = $('a_name'); if (i) i.placeholder = 'Item name'; }
+function stopMic(){ micOn = false; const r = mic; mic = null; if (r) { try{ r.onend = null; r.stop(); }catch(e){} } const b = $('a_mic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } const i = $('a_name'); if (i) i.placeholder = 'Item name'; const j = $('sa_name'); if (j) j.placeholder = 'Item name (e.g. Shampoo)'; }
 function startMic(){
   if (!SR) return;
   const r = new SR(); mic = r; micOn = true;
   r.lang = (navigator.language || 'ja-JP').startsWith('ja') ? 'ja-JP' : navigator.language; r.continuous = true; r.interimResults = true;
   r.onresult = async ev => {
     for (let n = ev.resultIndex; n < ev.results.length; n++) {
-      const res = ev.results[n], t = res[0] && res[0].transcript || '', inp = $('a_name'); if (!inp) return;
-      if (!res.isFinal) { inp.value = t; drawAdd(); continue; }
+      const stk = !!$('sa_name');                          // Stock に足す画面でも同じマイクを使う
+      const res = ev.results[n], t = res[0] && res[0].transcript || '', inp = $('a_name') || $('sa_name'); if (!inp) return;
+      const draw = stk ? drawStockAdd : drawAdd;
+      if (!res.isFinal) { inp.value = t; draw(); continue; }
       const {items, rest} = splitSpoken(t);
-      inp.value = rest; drawAdd();
-      for (const nm of items) await addItem(nm, CAT_OF[nm] || CAT_OF[kana(nm)] || 'other');
+      inp.value = rest; draw();
+      for (const nm of items) { if (stk) await act('stock_change', {p_name: nm, p_delta: 1}, `“${nm}” added to Stock`); else await addItem(nm, CAT_OF[nm] || CAT_OF[kana(nm)] || 'other'); }
+      if (stk) draw();
     }
   };
   r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { toast('Microphone is not allowed'); stopMic(); } else if (ev.error === 'audio-capture') { toast('No microphone found'); stopMic(); } };
   r.onend = () => { if (micOn && mic === r && $('a_mic')) { try{ r.start(); }catch(e){ stopMic(); } } else if (mic === r) stopMic(); };   // 黙ると止まるブラウザがあるので、続ける
   try{ r.start(); }catch(e){ stopMic(); toast('Could not start the microphone'); return; }
   const b = $('a_mic'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
-  const i = $('a_name'); if (i) { i.placeholder = 'Listening… say item names'; i.blur(); }
+  const i = $('a_name') || $('sa_name'); if (i) { i.placeholder = 'Listening… say item names'; i.blur(); }
 }
 async function addItem(name, cat){
   name = String(name||'').trim();
@@ -1475,7 +1487,9 @@ document.addEventListener('click', async ev => {
   if (a === 'tab') { tab = (el.dataset.t === tab) ? 'list' : el.dataset.t; armed = null; render(); if (tab !== 'talk' && tab !== 'hist') $('main').scrollTop = 0; else refresh(); return; }
   if (a === 'view') { view = el.dataset.v; store.set('kl_view', view); render(); return; }
   if (a === 'fold') { const k = el.dataset.k; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); render(); return; }
-  if (a === 'add') { if (tab !== 'list') { tab = 'list'; armed = null; render(); $('main').scrollTop = 0; } addSheet(); return; }   // ＋は List に足すボタン。ほかの画面で押したら、後ろも List に切り替える
+  if (a === 'l_addrow') { const t = el.dataset.t; if (t && t !== token) activate(t); addSheet(); return; }
+  if (a === 'add') { { const sh = shown(); if (sh.length > 1 && sh[0] !== token) activate(sh[0]); }   // 下の＋は、いつも一番上のグループから始める（前に選んだ別のグループが残らない）
+    if (tab !== 'list') { tab = 'list'; armed = null; render(); $('main').scrollTop = 0; } addSheet(); return; }   // ＋は List に足すボタン。ほかの画面で押したら、後ろも List に切り替える
   if (a === 'l_fold') { const t = el.dataset.t; lfold.has(t) ? lfold.delete(t) : lfold.add(t); render(true); placeCaps(); return; }
   if (a === 'l_invite') {                                // その行のグループの「名前・メンバー・招待」を下に出して、そこへ動く
     invTo = el.dataset.t; const c = $('inv_card'); if (!c) return;
