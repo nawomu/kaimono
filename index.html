@@ -252,17 +252,20 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 @keyframes poko-mini{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3.5px) rotate(-1.5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(1deg)}}
 .mascot button{position:relative}
 .mascot.go{overflow:visible}
-.mascot.go .cart{animation:m-zoom .85s cubic-bezier(.5,0,.9,.4) forwards}
+.mascot.go .cart{animation:m-zoom .32s cubic-bezier(.5,0,.9,.4) forwards}
 .mascot.go .wh{animation-duration:.14s}
-.mascot .puff{position:absolute;left:50%;top:58%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#d6d1ca;opacity:0;pointer-events:none}
-.mascot.go .puff{animation:m-puff .8s ease-out forwards}
-.mascot.go .p1{--x:-26px;--y:-8px;--s:2.4}
-.mascot.go .p2{--x:-40px;--y:6px;--s:1.8;animation-delay:.05s}
-.mascot.go .p3{--x:-14px;--y:-22px;--s:1.6;animation-delay:.09s}
-.mascot.go .p4{--x:-52px;--y:-12px;--s:1.3;animation-delay:.13s}
+.mascot .puff{position:absolute;left:50%;top:56%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#6f6963;opacity:0;pointer-events:none}
+.mascot.go .puff{animation:m-puff 1.5s cubic-bezier(.2,.6,.3,1) forwards}
+.mascot.go .p1{--x:-18px;--y:-10px;--s:2.6}
+.mascot.go .p2{--x:-46px;--y:4px;--s:2.2;animation-delay:.04s;background:#5d5852}
+.mascot.go .p3{--x:-8px;--y:-34px;--s:2.0;animation-delay:.08s;background:#7b756e}
+.mascot.go .p4{--x:-66px;--y:-18px;--s:1.8;animation-delay:.12s}
+.mascot.go .p5{--x:14px;--y:-16px;--s:2.3;animation-delay:.06s;background:#5d5852}
+.mascot.go .p6{--x:-34px;--y:-40px;--s:1.7;animation-delay:.16s;background:#7b756e}
+.mascot.go .p7{--x:-88px;--y:2px;--s:1.5;animation-delay:.2s}
 @keyframes m-zoom{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-7px) rotate(-5deg)}100%{transform:translateX(110vw) rotate(-9deg)}}
 @keyframes m-rock{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
-@keyframes m-puff{0%{opacity:.9;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s))}}
+@keyframes m-puff{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:.96}60%{opacity:.9;transform:translate(calc(var(--x)*.85),calc(var(--y)*.85)) scale(calc(var(--s)*.9))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) - 10px)) scale(var(--s))}}
 @keyframes wspin{to{transform:rotate(360deg)}}
 @keyframes poko{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-3deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-4px) rotate(2deg)}}
 @keyframes poko-soft{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -306,7 +309,7 @@ nav button.tab[data-t=talk].on{color:#ebd296}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.80'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.81'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -1404,8 +1407,8 @@ document.addEventListener('click', async ev => {
     const m = el.closest('.mascot'), done = () => { store.set('kl_mascot', '0'); render(true); toast('Hidden. Show it again in Settings'); };
     if (!m || m.classList.contains('go')) return;
     const p = m.querySelector('p'); if (p) p.remove();
-    el.insertAdjacentHTML('beforeend', '<i class="puff p1"></i><i class="puff p2"></i><i class="puff p3"></i><i class="puff p4"></i>');
-    m.classList.add('go'); setTimeout(done, 1000); return;
+    el.insertAdjacentHTML('beforeend', '<i class="puff p1"></i><i class="puff p2"></i><i class="puff p3"></i><i class="puff p4"></i><i class="puff p5"></i><i class="puff p6"></i><i class="puff p7"></i>');
+    m.classList.add('go'); setTimeout(done, 1750); return;
   }
   if (a === 'm_toggle') { store.set('kl_mascot', mascotOn() ? '0' : '1'); render(true); toast(mascotOn() ? 'Cart is back on the List' : 'Cart hidden'); return; }
   if (a === 'e_photo') { $('e_file').click(); return; }
