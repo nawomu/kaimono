@@ -54,6 +54,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-ove
 .row{display:flex;align-items:center;gap:10px;padding:3px 2px 3px 8px;border-top:1px solid var(--line);min-height:46px}
 .row .emo{font-size:23px;width:36px;height:36px;line-height:36px;border-radius:9px;background:var(--soft);text-align:center;flex:none}
 .row .body{flex:1;min-width:0}
+.row button.emo{padding:0;border:0;display:block;cursor:pointer}
 .noemo{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block}
 .row .emo:has(.noemo){background:#f3f1ee;line-height:0}
 .row .emo .noemo,.row.done .emo .noemo{width:100%;height:100%;vertical-align:top;margin:0}
@@ -104,7 +105,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);bord
 nav .in{max-width:640px;height:56px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;justify-items:center}
 nav button.tab{width:100%;padding:6px 0;font-size:12px;color:var(--sub)}
 nav button.tab .ic{display:block;font-size:22px}
-nav button.tab.on{color:var(--accent);font-weight:700}
+nav button.tab.on{color:var(--accent);font-weight:700;background:var(--bg);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;margin-top:-7px;padding-top:12px;position:relative}
+nav button.tab.on::before{content:'';position:absolute;left:-1px;right:-1px;top:0;height:1px;background:var(--bg)}
 #gear,#xbtn{width:40px;height:40px;margin-right:5px;display:flex;align-items:center;justify-content:center;border-color:var(--line);background:var(--bg);color:var(--ink)}
 #xbtn{font-size:17px}
 .sh > .xbtn{width:40px;height:40px;margin-right:5px;border-color:var(--line);background:var(--bg);font-size:17px}
@@ -187,6 +189,11 @@ input[type=text],input[type=url],select,textarea{width:100%;padding:11px 12px;bo
 .row.srow .ed.tr{margin-left:0}
 main::-webkit-scrollbar,.sb::-webkit-scrollbar{display:none}
 .sb{scrollbar-width:none}
+#lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+#lb img{width:min(86vw,420px);height:auto;border-radius:22px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#main .row .emo img[src^="data:"]{cursor:zoom-in}
+.shint{display:flex;align-items:center;gap:8px;margin:0 2px 10px;color:var(--sub);font-size:13px}
+.shint span{font-size:22px;line-height:1}
 #inv_card .qr{width:124px;margin:10px auto 8px;padding:5px}
 .who .wr{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;max-width:55%}
 .ltag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:600;line-height:19px}
@@ -253,6 +260,7 @@ main::-webkit-scrollbar,.sb::-webkit-scrollbar{display:none}
   </div></nav>
 </div>
 <div id="back"><div id="sheet"></div></div>
+<input type="file" id="g_file" accept="image/*" hidden>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -261,7 +269,7 @@ main::-webkit-scrollbar,.sb::-webkit-scrollbar{display:none}
 const SUPABASE_URL = 'https://mrzjixrrgiwpqgqjnlkz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ICPo7qxF8YfGN5xhS0fQrw_8FE07Iw_';
 const APP_NAME = 'BuyMemoZ';
-const BUILD = '2026-12-12.67'; // 更新のたびに変える（自動更新の判定に使う）
+const BUILD = '2026-12-12.68'; // 更新のたびに変える（自動更新の判定に使う）
 // 最初の画面のロゴ。タイヤは本来の中心(±25,47)から1.5ずらして描き、本来の中心を軸に回す（回って見える）
 const LOGO_SVG = '<svg class="cart" viewBox="0 0 180 180" width="96" height="96" role="img" aria-label="BuyMemoZ"><g transform="translate(90 90) scale(1.02) translate(0 -3.5)"><path d="M-48 -30L48 -30L38 20L-36 20Z" fill="#EE6C35" stroke="#EE6C35" stroke-width="10" stroke-linejoin="round"/><path d="M-72 -46L-60 -46L-50 -30" fill="none" stroke="#EE6C35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14.2 14.0L16.0 14.0L16.0 6.4L-3.0 6.4C-1.7 4.9 -0.4 3.4 0.9 1.9L15.8 -16.3L15.8 -23.1L-13.8 -23.1L-13.8 -15.5L4.9 -15.5C3.5 -14.0 2.2 -12.5 1.0 -11.0L-14.2 7.2Z" fill="#fff"/><polygon points="-13.8,-12.9 -0.3,-2.2 15.8,3.9 2.3,-6.8" fill="#fff"/><circle class="wh" cx="-23.5" cy="47" r="11" fill="#EE6C35"/><circle class="wh w2" cx="26.5" cy="47" r="11" fill="#EE6C35"/></g></svg>';
 const GROUPED = false; // true にするとカテゴリ見出し・優先度切替が戻る
@@ -720,10 +728,16 @@ function shrinkPhoto(file){
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       try{
-        const S = 160, c = document.createElement('canvas'); c.width = S; c.height = S;
+        // 一覧では小さく出し、タップで大きく見ても荒れすぎない大きさ（1枚 およそ15〜30KB）
+        const S = 320, c = document.createElement('canvas'); c.width = S; c.height = S;
         const m = Math.min(img.naturalWidth, img.naturalHeight);
         c.getContext('2d').drawImage(img, (img.naturalWidth-m)/2, (img.naturalHeight-m)/2, m, m, 0, 0, S, S);
-        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.8));
+        URL.revokeObjectURL(url);
+        // サーバーの上限（60,000文字）に収まるまで、画質を少しずつ下げる
+        let out = c.toDataURL('image/jpeg', 0.8);
+        for (const q of [0.7, 0.6, 0.5, 0.4, 0.3]) { if (out.length <= 58000) break; out = c.toDataURL('image/jpeg', q); }
+        if (out.length > 58000) { const d = document.createElement('canvas'); d.width = d.height = 200; d.getContext('2d').drawImage(c, 0, 0, 200, 200); out = d.toDataURL('image/jpeg', 0.6); }
+        resolve(out);
       }catch(e){ reject(e); }
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
@@ -737,7 +751,7 @@ function drawEditPhoto(){
   $('e_phdel').classList.toggle('hide', !u);
 }
 document.addEventListener('change', async ev => {
-  if (ev.target.id !== 'e_file') return;
+  if (ev.target.id !== 'e_file' && ev.target.id !== 'g_file') return;
   const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
   if (!f) return;
   try{
@@ -798,13 +812,14 @@ for (const n of Object.keys(PHOTO)) { const k = kana(n); if (!PHOTO[k]) PHOTO[k]
 let photos = {}, photosAt;
 const picHtml = (name, emoji) => { const u = (picPhotos || photos)[name]; if (u && u.startsWith('data:image/jpeg;base64,')) return `<img src="${u}" alt="">`; const f = PHOTO[name] || PHOTO[kana(name)]; return f ? `<img src="img/${f}.jpg" alt="" loading="lazy">` : emoji; };
 // 絵が決まっていない品物のしるし：カゴの線画（📦 は Stock のしるしなので使わない）
-const NOEMO_Z = true;
+const NOEMO_PLUS = true, NOEMO_Z = false;
 const NOEMO = (() => {   // ホーム画面のアイコン（LOGO_SVG）と同じ形・同じ大きさを、そのまま線だけにしたもの
   const G = '#9d978f', B = '#f3f1ee', W = 6;
   const g = LOGO_SVG.match(/<g transform="([^"]*)">(.*)<\/g>/), el = g[2].match(/<(?:path|polygon|circle)[^>]*\/>/g);
   const body = el.filter(e => /stroke-width="10"/.test(e)), z = el.filter(e => /fill="#fff"/.test(e)), wh = el.filter(e => /^<circle/.test(e));
   const paint = (e, fill, stroke, sw) => e.replace(/ class="[^"]*"/, '').replace(/ fill="[^"]*"/, m => / fill="none"/.test(m) ? m : ` fill="${fill}"`).replace(/ stroke="[^"]*"/, '').replace(/ stroke-(?:width|linejoin|linecap)="[^"]*"/g, '').replace(/\/>$/, ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`);
   // 試し：カートはやめて、Z のロゴだけを線で（NOEMO_Z を false にするとカートの線画に戻る）
+  if (NOEMO_PLUS) return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><path d="M77 42H103V77H138V103H103V138H77V103H42V77H77Z" fill="${B}" stroke="${G}" stroke-width="7" stroke-linejoin="round"/></svg>`;   // ＋の縁取り：「ここを押すと写真を入れられる」の合図
   if (NOEMO_Z) return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><g transform="translate(90 90) scale(2.9) translate(-1 4.5)">` + z.map(e => paint(e, G, G, 3.4)).join('') + z.map(e => paint(e, B, B, 0)).join('') + `</g></svg>`;
   return `<svg class="noemo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="45" fill="${B}"/><g transform="${g[1]}">`
     + body.map(e => paint(e, G, G, 10 + W)).join('') + body.map(e => paint(e, B, B, 10 - W)).join('')
@@ -850,7 +865,7 @@ function rowHtml(i){
   const stk = stock.find(x=>x.name===i.name);
   const darm = armed === 'del:' + i.id;
   return `<div class="row${i.done?' done':''}" data-act="toggle" data-id="${i.id}"${rowList?` data-l="${rowList}"`:''} role="button" aria-pressed="${i.done?'true':'false'}">
-    <span class="emo">${picHtml(i.name, emoOf(i))}</span>
+    ${(p => p === NOEMO ? `<button class="emo addpic" data-act="edit" data-id="${i.id}" aria-label="${esc(i.name)}: add a picture">${p}</button>` : `<span class="emo">${p}</span>`)(picHtml(i.name, emoOf(i)))}
     <span class="body"><span class="nm">${!i.done && i.priority===1?'<span class="pri" title="High priority">!</span>':''}${esc(i.name)}${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}</span>${memo}
     ${meta.length?`<span class="meta"><br>${meta.join(' ・ ')}</span>`:''}</span>
     ${stk && !darm ? `<span class="stk" title="Linked to Stock (${stk.qty} at home)">📦${stk.qty}</span>` : ''}
@@ -976,7 +991,7 @@ function chatHtml(){
 }
 // 入力欄は作り直さない（作り直すと、日本語入力の変換中の文字が切れて濁点が打てなくなる）。下の #st_body だけ書き換える
 function stockHtml(){
-  return `<div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div><div id="st_body">${stockBody()}</div>`;
+  return `<p class="shint"><span>📦</span>What you have at home. Linked with your List.</p><div class="line f"><input type="text" id="st_name" placeholder="Search or add (e.g. Shampoo)" maxlength="80" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="st_add">Add</button></div><div id="st_body">${stockBody()}</div>`;
 }
 function stockBody(){
   const q = kana(($('st_name') || {}).value || '');
@@ -1018,7 +1033,7 @@ function stockRows(q, multi){
   if (!st.length) return multi ? `<p class="lempty">${q ? 'No match.' : 'Nothing in Stock.'}</p>` : h + `<p style="color:var(--sub);font-size:14px;padding:4px 2px">${q ? 'Not in Stock yet. Pick one above, or tap Add to add it as typed.' : ''}</p>`;
   h += `<div class="scap"><span>Left</span></div><div class="sec flat">` + st.map(x => {
     const darm = armed === 'sdel:' + x.id, on = onList.has(x.name);
-    return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}><span class="emo">${picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || ((CAT_OF[x.name] || CAT_OF[kana(x.name)]) && CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]] ? CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]].e : NOEMO))}</span>
+    return `<div class="row srow${x.qty===0?' zero':''}"${rowList?` data-l="${rowList}"`:''}>${(p => p === NOEMO ? `<button class="emo addpic" data-act="pic_add" data-n="${esc(x.name)}" aria-label="${esc(x.name)}: add a picture">${p}</button>` : `<span class="emo">${p}</span>`)(picHtml(x.name, EMO[x.name] || EMO[kana(x.name)] || ((CAT_OF[x.name] || CAT_OF[kana(x.name)]) && CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]] ? CAT_MAP[CAT_OF[x.name] || CAT_OF[kana(x.name)]].e : NOEMO)))}
       <span class="body"><span class="nm">${esc(x.name)}${x.qty===0?'<span class="low">Empty</span>':x.qty===1?'<span class="low">Last 1</span>':''}</span></span>
       ${darm ? `<button class="xbtn sm" data-act="unarm" aria-label="Cancel delete">✕</button><button class="ed arm" data-act="st_del" data-id="${x.id}">Delete</button>`
         : `<button class="stp" data-act="st_dec" data-id="${x.id}" aria-label="${esc(x.name)}: minus 1"${x.qty===0?' disabled':''}>−</button><span class="sq" aria-label="Stock ${x.qty}">${x.qty}</span><button class="stp" data-act="st_inc" data-id="${x.id}" aria-label="${esc(x.name)}: plus 1">＋</button>
@@ -1222,6 +1237,8 @@ document.addEventListener('touchcancel', () => swEnd(true));
 
 document.addEventListener('click', async ev => {
   if (Date.now() - swipedAt < 350) { ev.preventDefault(); return; }   // スワイプ直後のタップ扱いを無視
+  // 行の中の「自分で入れた写真」をタップ → 画面に大きく出す。もう一度タップで閉じる
+  if (ev.target.matches && ev.target.matches('#main .row .emo img[src^="data:"]')) { const d = document.createElement('div'); d.id = 'lb'; d.setAttribute('data-act', 'zoom_close'); d.innerHTML = `<img src="${ev.target.src}" alt="">`; document.body.appendChild(d); return; }
   const el = ev.target.closest('[data-act]'); if (!el) { if (ev.target.id === 'back') closeSheet(); return; }
   const a = el.dataset.act;
   if (a === 'link') return;
@@ -1318,7 +1335,9 @@ document.addEventListener('click', async ev => {
   if (a === 'a_cat') { addCat = el.dataset.k; drawAdd(); return; }
   if (a === 'a_pick') { const n = el.dataset.n, k = el.dataset.k || addCat; el.classList.add('on'); const inp = $('a_name'); const had = !!inp.value; inp.value = ''; if (had) inp.focus(); await addItem(n, k); return; }
   if (a === 'a_add') { const inp = $('a_name'); const n = canon(inp.value); inp.value = ''; inp.focus(); await addItem(n, CAT_OF[n] || CAT_OF[kana(n)] || 'other'); return; }
+  if (a === 'zoom_close') { const d = $('lb'); if (d) d.remove(); return; }
   if (a === 'e_photo') { $('e_file').click(); return; }
+  if (a === 'pic_add') { ev.stopPropagation(); editName = el.dataset.n; $('g_file').click(); return; }   // Stock の＋の絵：そのまま写真を選ぶ
   if (a === 'e_search') {                                // 品名で画像検索を別画面に開く。保存するのは使う人自身（アプリは画像を取りに行かない）
     const q = (($('e_name') || {}).value || '').trim(); if (!q) { toast('Enter a name first'); return; }
     window.open('https://www.google.com/search?udm=2&q=' + encodeURIComponent(q), '_blank', 'noopener'); return;
